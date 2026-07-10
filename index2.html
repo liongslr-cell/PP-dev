@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090a0a" />
+    <title>Through Type — Z Scroll Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="space" aria-label="A three dimensional field of floating letters"></canvas>
+    <div class="grain"></div>
+    <header>
+      <a class="mark" href="#top" aria-label="Through Type home">TT<span>°</span></a>
+      <p class="edition">Z / 001<br>SCROLL STUDY</p>
+    </header>
+    <main id="top">
+      <section class="intro" aria-label="Introduction">
+        <h1>Keep moving<br><i>through.</i></h1>
+        <p class="instruction"><span>↓</span> Scroll to travel forward</p>
+      </section>
+      <section class="chapter first"><p>Letters do not sit still.</p></section>
+      <section class="chapter"><p>They wait<br>in the <i>distance.</i></p></section>
+      <section class="chapter"><p>Every word<br>has a <i>depth.</i></p></section>
+      <section class="chapter closing"><p>End of<br>the <i>field.</i></p><a href="#top">Return to origin ↑</a></section>
+    </main>
+    <div class="progress"><span id="progress-bar"></span><small id="distance">0000 M</small></div>
+    <script type="module" src="./space.js"></script>
+  </body>
+</html>
