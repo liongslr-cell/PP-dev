@@ -98,7 +98,7 @@ const planeGeometry = new THREE.PlaneGeometry(2, 2);
 const letterGroup = new THREE.Group();
 scene.add(letterGroup);
 
-const words = ['MOVE', 'CLOSER', 'INTO', 'THE', 'FORM', 'BEYOND', 'TYPE', 'SLOW', 'DOWN', 'LOOK', 'AHEAD', 'SHAPE', 'LIGHT', 'DEPTH'];
+const words = ['YOU', 'BITCH', 'YOU', 'LETS', 'GET', 'TO', 'CRACKING'];
 let seed = 170;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -124,10 +124,10 @@ words.forEach((word, wi) => {
   [...word].forEach((char, i) => {
     addLetter(
       char,
-      (i - (word.length - 1) / 2) * 4.5 + (rnd() - 0.5) * 2,
-      (rnd() - 0.5) * 11,
-      base - rnd() * 11,
-      2.3 + rnd() * 2.6,
+      (i - (word.length - 1) / 2) * 4.5 + (rnd() - 0.5) * 0.6,
+      (rnd() - 0.5) * 1.4,
+      base - rnd() * 3,
+      3 + rnd() * 0.6,
       rnd() > 0.83 ? [1, 0.443, 0.271] : [0.925, 0.906, 0.855]
     );
   });
