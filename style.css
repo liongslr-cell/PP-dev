@@ -4,6 +4,47 @@ html { scroll-behavior: smooth; background: var(--ink); }
 body { margin: 0; min-height: 600vh; color: var(--paper); background: var(--ink); font-family: "DM Mono", monospace; overflow-x: hidden; }
 #space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .grain { position: fixed; z-index: 3; inset: 0; pointer-events: none; opacity: .15; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.6' intercept='-.35'/%3E%3CfeFuncG type='linear' slope='1.6' intercept='-.35'/%3E%3CfeFuncB type='linear' slope='1.6' intercept='-.35'/%3E%3CfeFuncA type='linear' slope='1.6' intercept='-.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); mix-blend-mode: screen; }
+.scanlines {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .55;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, .55) 0px,
+    rgba(0, 0, 0, .55) 1px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0) 3px
+  );
+  animation: scanlineFlicker 6s infinite;
+}
+@keyframes scanlineFlicker { 0%, 100% { opacity: .5; } 50% { opacity: .6; } 76% { opacity: .4; } }
+
+/* The moving CRT-beam band: sweeps top to bottom continuously. backdrop-filter
+   samples the actual pixels behind it (the WebGL canvas included), so the
+   chromatic-split distortion is genuinely localized to wherever the band
+   currently is, rather than flashing across the whole screen at once. */
+.scanband {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5vh;
+  z-index: 5;
+  pointer-events: none;
+  backdrop-filter: url(#glitchRGB);
+  -webkit-backdrop-filter: url(#glitchRGB);
+  animation: scanSweep 6s linear infinite;
+}
+@keyframes scanSweep {
+  0% { transform: translateY(-9vh); }
+  100% { transform: translateY(111vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanlines, .scanband { animation: none; }
+}
 header, main, .progress { position: relative; z-index: 2; }
 header { display: flex; justify-content: space-between; padding: 26px 30px; mix-blend-mode: difference; }
 .mark { color: white; font: 500 25px/1 "DM Mono", monospace; text-decoration: none; letter-spacing: -3px; }

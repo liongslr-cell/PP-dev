@@ -19,8 +19,21 @@
     </script>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="glitchRGB" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+        <feOffset in="red" dx="-2" dy="0" result="redOffset" />
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+        <feOffset in="blue" dx="2" dy="0" result="blueOffset" />
+        <feBlend in="redOffset" in2="green" mode="screen" result="rg" />
+        <feBlend in="rg" in2="blueOffset" mode="screen" />
+      </filter>
+    </svg>
     <canvas id="space" aria-label="A three dimensional field of floating letters"></canvas>
     <div class="grain"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="scanband" aria-hidden="true"></div>
     <header>
       <a class="mark" href="#top" aria-label="Through Type home">TT<span>°</span></a>
       <p class="edition">Z / 001<br>SCROLL STUDY</p>
