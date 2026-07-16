@@ -123,7 +123,12 @@ scene.add(titleMesh);
    artwork/copy for each one.
 --------------------------------------------------------------------- */
 const POSTER_Z = -250;
-const POSTER_X = -16; // off-axis: x=0 sits directly behind the GLB logo (z=-20), which would eclipse it
+// Off-axis so it doesn't sit directly behind the GLB logo (z=-20). Kept
+// small: at a big offset, on a narrow mobile/portrait FOV the poster swings
+// entirely out of frame as the camera gets close (16 units sideways from a
+// few units away needs a FOV no reasonable widening can provide) — the
+// 230-unit z gap from the logo means it doesn't need much offset anyway.
+const POSTER_X = -6;
 const POSTER_HEIGHT = 18; // world units tall
 const FOCUS_DISTANCE = 22; // how far back the camera parks to frame a focused poster
 
@@ -254,8 +259,18 @@ addEventListener('click', (e) => {
   }
 });
 
+const BASE_FOV = 57; // vertical FOV the scene (poster offsets, etc.) was tuned around, at landscape aspect
+
 function resize() {
   camera.aspect = innerWidth / innerHeight;
+  // PerspectiveCamera.fov is vertical FOV, so on a narrow portrait screen
+  // (phones) the horizontal FOV collapses into tunnel vision — off-axis
+  // objects like the poster (x=-16) can swing entirely out of frame as the
+  // camera gets close, even though they're comfortably in view on a wide
+  // desktop screen. Widen the vertical FOV as aspect narrows to keep the
+  // horizontal field of view from getting too tight.
+  const portraitAmount = THREE.MathUtils.clamp(1 - camera.aspect, 0, 1);
+  camera.fov = THREE.MathUtils.lerp(BASE_FOV, 100, portraitAmount);
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
