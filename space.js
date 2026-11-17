@@ -402,6 +402,7 @@ async function start() {
   }
 
   document.documentElement.classList.add('has-scene');
+  document.documentElement.classList.remove('scene-loading');
   placeEvent();
   motion.addEventListener('change', placeEvent);
   const observer = new ResizeObserver(resize);
@@ -486,4 +487,7 @@ async function start() {
   requestAnimationFrame(render);
 }
 
-start().catch((error) => console.error('Could not initialize the Pantha scene', error));
+start().catch((error) => {
+  document.documentElement.classList.remove('scene-loading');
+  console.error('Could not initialize the Pantha scene', error);
+});

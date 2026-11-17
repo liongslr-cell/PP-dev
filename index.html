@@ -5,10 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0c0d12" />
     <title>Pantha</title>
+    <script>
+      document.documentElement.classList.add('scene-loading');
+      setTimeout(() => document.documentElement.classList.remove('scene-loading'), 5000);
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=17" />
+    <link rel="stylesheet" href="./style.css?v=36" />
     <script type="importmap">
       {
         "imports": {
@@ -47,6 +51,6 @@
         </div>
       </section>
     </main>
-    <script type="module" src="./space.js?v=35"></script>
+    <script type="module" src="./space.js?v=36" onerror="document.documentElement.classList.remove('scene-loading')"></script>
   </body>
 </html>

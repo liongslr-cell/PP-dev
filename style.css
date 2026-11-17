@@ -29,7 +29,7 @@ section {
   place-items: center;
   height: 100svh;
   overflow: clip;
-  background: radial-gradient(ellipse at 50% 44%, #272934, #0c0d12 74%);
+  background: #0c0d12;
 }
 .has-scene .hero { min-height: 300svh; }
 
@@ -49,7 +49,7 @@ h1 {
   pointer-events: none;
 }
 .has-scene #space { display: block; }
-.has-scene h1 { opacity: 0; }
+.scene-loading h1, .has-scene h1 { opacity: 0; }
 .event-layout {
   display: grid;
   justify-items: center;
