@@ -1,57 +1,120 @@
-:root { --paper: #ece7da; --orange: #ff7145; --ink: #090a0a; }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--ink); }
-body { margin: 0; min-height: 900vh; color: var(--paper); background: var(--ink); font-family: "DM Mono", monospace; overflow-x: hidden; }
-#space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
-.grain { position: fixed; z-index: 3; inset: 0; pointer-events: none; opacity: .15; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.6' intercept='-.35'/%3E%3CfeFuncG type='linear' slope='1.6' intercept='-.35'/%3E%3CfeFuncB type='linear' slope='1.6' intercept='-.35'/%3E%3CfeFuncA type='linear' slope='1.6' intercept='-.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); mix-blend-mode: screen; }
-.scanlines {
-  position: fixed;
-  z-index: 4;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: .55;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, .55) 0px,
-    rgba(0, 0, 0, .55) 1px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0) 3px
-  );
-  animation: scanlineFlicker 6s infinite;
+﻿@font-face {
+  font-family: Benzin;
+  src: url("./Benzin-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-display: swap;
 }
-@keyframes scanlineFlicker { 0%, 100% { opacity: .5; } 50% { opacity: .6; } 76% { opacity: .4; } }
+:root {
+  color-scheme: dark;
+  background: #0c0d12;
+  color: #f4f1eb;
+  font-family: Inter, sans-serif;
+}
 
-/* The moving CRT-beam band: sweeps top to bottom continuously. backdrop-filter
-   samples the actual pixels behind it (the WebGL canvas included), so the
-   chromatic-split distortion is genuinely localized to wherever the band
-   currently is, rather than flashing across the whole screen at once. */
-.scanband {
-  position: fixed;
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-anchor: none; }
+body { margin: 0; }
+main { overflow: clip; }
+section {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+}
+.hero { display: block; }
+.dive-stage {
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 5vh;
-  z-index: 5;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  overflow: clip;
+  background: radial-gradient(ellipse at 50% 44%, #272934, #0c0d12 74%);
+}
+.has-scene .hero { min-height: 300svh; }
+
+h1 {
+  margin: 0;
+  font: 800 min(18vw, 28vh)/1 Benzin, "Arial Black", sans-serif;
+  letter-spacing: -.045em;
+  transform: scaleY(.88);
+  text-transform: uppercase;
+}
+#space {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  backdrop-filter: url(#glitchRGB);
-  -webkit-backdrop-filter: url(#glitchRGB);
-  animation: scanSweep 6s linear infinite;
 }
-@keyframes scanSweep {
-  0% { transform: translateY(-9vh); }
-  100% { transform: translateY(111vh); }
+.has-scene #space { display: block; }
+.has-scene h1 { opacity: 0; }
+.event-layout {
+  display: grid;
+  justify-items: center;
+  gap: clamp(.75rem, 2.2svh, 1.5rem);
+  width: min(100%, 56rem);
+  padding: clamp(1rem, 3svh, 2rem) 1.25rem;
+  text-align: center;
 }
+.dive-stage > #poster {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  visibility: hidden;
+}
+.dive-stage > #poster.is-arriving { visibility: visible; }
+.event-artwork {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.45rem, 1.5vw, .9rem);
+  width: min(82vw, 86svh, 46rem);
+}
+.event-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.event-details {
+  position: relative;
+  z-index: 1;
+}
+.event-date, .ticket-status, .event-venue { color: #bab9c0; }
+.event-date {
+  margin: 0 0 .45rem;
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.event-date span, .event-venue span { margin-inline: .35em; }
+.event-venue { margin: .35rem 0 .25rem; line-height: 1.65; }
+.event-lineup { margin: .35rem 0; color: #f5a2dd; }
+.event-details .event-actions { margin-top: .8rem; }
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .65rem;
+}
+.ticket-button, .directions-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: 0 .45rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 800 clamp(1.05rem, 2.2vw, 1.4rem)/1.2 Benzin, "Arial Black", sans-serif;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.ticket-button:disabled { opacity: .68; }
+.directions-button:hover { text-decoration-thickness: 2px; }
+.ticket-status { margin: .75rem 0 0; font-size: .75rem; }
+
 @media (prefers-reduced-motion: reduce) {
-  .scanlines, .scanband { animation: none; }
+  html { scroll-behavior: auto; }
+  .has-scene .hero { min-height: 100svh; }
 }
-header, main, .progress { position: relative; z-index: 2; }
-header { display: flex; justify-content: space-between; padding: 26px 30px; mix-blend-mode: difference; }
-.mark { color: white; font: 500 25px/1 "DM Mono", monospace; text-decoration: none; letter-spacing: -3px; }
-.mark span { color: var(--orange); font-size: 18px; vertical-align: top; margin-left: 2px; }
-.edition { margin: 0; color: white; font-size: 9px; line-height: 1.45; letter-spacing: .07em; text-align: right; }
-.progress { position: fixed; bottom: 27px; left: 30px; right: 30px; display: flex; align-items: center; gap: 13px; color: var(--paper); font-size: 9px; letter-spacing: .08em; }
-.progress::before { content: ""; width: min(13vw, 160px); height: 1px; background: rgba(236,231,218,.35); }
-.progress span { position: absolute; height: 1px; left: 0; background: var(--orange); width: 0; transition: width .08s linear; }
-.progress small { font: inherit; }
-@media (max-width: 600px) { header { padding: 20px; } .progress { left: 20px; right: 20px; bottom: 20px; } }

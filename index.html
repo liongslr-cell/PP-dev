@@ -1,45 +1,52 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090a0a" />
-    <title>Through Type — Z Scroll Study</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0d12" />
+    <title>Pantha</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css?v=17" />
     <script type="importmap">
       {
         "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
         }
       }
     </script>
   </head>
   <body>
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <filter id="glitchRGB" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-        <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
-        <feOffset in="red" dx="-2" dy="0" result="redOffset" />
-        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
-        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
-        <feOffset in="blue" dx="2" dy="0" result="blueOffset" />
-        <feBlend in="redOffset" in2="green" mode="screen" result="rg" />
-        <feBlend in="rg" in2="blueOffset" mode="screen" />
-      </filter>
-    </svg>
-    <canvas id="space" aria-label="A three dimensional scene with a floating event poster"></canvas>
-    <div class="grain"></div>
-    <div class="scanlines" aria-hidden="true"></div>
-    <div class="scanband" aria-hidden="true"></div>
-    <header>
-      <a class="mark" href="#top" aria-label="Through Type home">TT<span>°</span></a>
-      <p class="edition">Z / 001<br>SCROLL STUDY</p>
-    </header>
-    <main id="top"></main>
-    <div class="progress"><span id="progress-bar"></span><small id="distance">0000 M</small></div>
-    <script type="module" src="./space.js"></script>
+    <main>
+      <section id="top" class="hero" aria-labelledby="title">
+        <div class="dive-stage">
+          <h1 id="title">Pantha</h1>
+          <canvas id="space" aria-hidden="true"></canvas>
+        </div>
+      </section>
+      <section id="poster" aria-label="Event details">
+        <div class="event-layout">
+          <div class="event-artwork">
+            <img src="./drinks-and-games-nov-27.jpg" alt="Drinks &amp; Games poster for 27 November at NEVER" />
+            <img src="./lamsi-nov-27.jpg" alt="LAMSI DJ set poster for Drinks &amp; Games" />
+          </div>
+          <div class="event-details-slot">
+            <div class="event-details">
+              <p class="event-date">27 November</p>
+              <p class="event-venue">NEVER <span aria-hidden="true">/</span> Carrer de la Cera 17, Barcelona</p>
+              <p class="event-lineup">LAMSI DJ set</p>
+              <div class="event-actions">
+                <button class="ticket-button" type="button" disabled>Buy tickets <span aria-hidden="true">↗</span></button>
+                <a class="directions-button" href="https://www.google.com/maps/search/?api=1&amp;query=Carrer+de+la+Cera+17%2C+Barcelona">Get directions</a>
+              </div>
+              <p class="ticket-status">Ticket sales aren’t open yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./space.js?v=35"></script>
   </body>
 </html>
