@@ -107,11 +107,17 @@ h1 {
   background: transparent;
   color: inherit;
   font: 800 clamp(1.05rem, 2.2vw, 1.4rem)/1.2 Benzin, "Arial Black", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ticket-button { color: #fff; }
+.directions-button { color: #a6a5ad; }
+.ticket-button:hover .action-label,
+.directions-button:hover .action-label {
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: .23em;
 }
-.ticket-button:disabled { opacity: .68; }
-.directions-button:hover { text-decoration-thickness: 2px; }
 .ticket-status { margin: .75rem 0 0; font-size: .75rem; }
 
 @media (prefers-reduced-motion: reduce) {
