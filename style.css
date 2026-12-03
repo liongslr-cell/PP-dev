@@ -59,7 +59,8 @@ section {
   animation: supply-scroll 18s linear infinite;
 }
 .supply-run { display: flex; }
-.supply-run > span { display: inline-block; padding-right: 1.6em; }
+/* Benzin's line box reserves descender room caps never use, so caps sit ~0.17em high */
+.supply-run > span { display: inline-block; position: relative; top: .17em; padding-right: 1.6em; }
 .supply-banner:hover .supply-track { animation-duration: 9s; }
 @keyframes supply-scroll { to { transform: translateX(-50%); } }
 @keyframes supply-strobe {

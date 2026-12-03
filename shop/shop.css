@@ -91,7 +91,8 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   transform: skewX(-14deg) scaleY(.92);
   filter: drop-shadow(3px 3px 0 #000) drop-shadow(0 0 1px #000);
 }
-.title a { color: inherit; text-decoration: none; }
+/* Benzin's caps sit ~0.17em above the middle of its line box; nudge them down */
+.title a { position: relative; top: .17em; color: inherit; text-decoration: none; }
 .title span {
   background: linear-gradient(180deg, #fff 0 38%, #b9b4ae 52%, #6f6b68 60%, #e8e4dd 78%, #fff 100%);
   -webkit-background-clip: text;
@@ -342,7 +343,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 @keyframes nudge { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
 .menu .count { color: inherit; }
 
-.item-card { margin-top: .55rem; padding: .6rem .8rem .7rem; }
+.item-card { margin-top: .55rem; padding: .9rem .8rem .7rem; }
 .item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .item-name, .item-price {
   margin: 0;
