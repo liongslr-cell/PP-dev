@@ -411,6 +411,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   position: fixed;
   left: 0;
   right: 0;
+  pointer-events: none; /* spans the full width; let clicks reach the corner buttons */
   bottom: clamp(.8rem, 4vh, 2.2rem);
   display: flex;
   justify-content: center;
@@ -427,7 +428,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 .controls .pad { display: none; }
 .is-gamepad .controls .pad { display: inline; }
 .is-gamepad .controls .keys { display: none; }
-.btn-a, .btn-b {
+.btn-a, .btn-b, .btn-y {
   display: inline-grid;
   place-items: center;
   width: 1.4em;
@@ -440,6 +441,23 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   box-shadow: 1px 1px 0 #000;
 }
 .btn-b { background: var(--red); }
+.btn-y { background: #d9a400; }
+
+/* the breakdance hint is a button: click it, or press B (Y on a gamepad) */
+.battle-hint {
+  pointer-events: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.battle-hint:hover, .battle-hint:focus-visible, .is-battle .battle-hint { color: var(--hot); outline: none; }
+.battle-hint:hover b.keys { color: var(--hot); }
 
 .toast {
   position: fixed;
@@ -499,11 +517,15 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
     height: 2.6rem;
     font-size: 1rem;
   }
-  .controls { display: none; }
   .toast { top: 5.4rem; font-size: .9rem; }
+  /* phones: between the model switch and the bag, only the breakdance hint */
+  /* the model box is wider than the bag, so centre the hint in the gap between them */
+  .controls { bottom: calc(max(.9rem, env(safe-area-inset-bottom)) + .75rem); padding-left: 3.6rem; font-size: .95rem; }
 }
-@media (hover: none) and (min-width: 761px) {
-  .controls { display: none; }
+/* touch screens: no keys to hint at, but the breakdance button stays */
+@media (max-width: 760px), (hover: none) {
+  .controls > :not(.battle-hint) { display: none; }
+  .battle-hint b, .battle-hint .eq { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu li.is-active .arrow,

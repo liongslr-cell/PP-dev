@@ -349,6 +349,8 @@ function toast(text) {
 // ---------------------------------------------------------------------------
 addEventListener('keydown', (e) => {
   const k = e.key;
+  if (battle.on) { endBattle(); e.preventDefault(); return; } // any key ends the battle
+  if (k === 'b' || k === 'B') { startBattle(); e.preventDefault(); return; }
   if (k === 'ArrowUp' || k === 'w' || k === 'W') { move(-1); e.preventDefault(); }
   else if (k === 'ArrowDown' || k === 's' || k === 'S') { move(1); e.preventDefault(); }
   else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { change(-1); e.preventDefault(); }
@@ -372,12 +374,18 @@ function pollGamepad(now) {
     right: gp.buttons[15]?.pressed || ax > 0.5,
     a: gp.buttons[0]?.pressed,
     b: gp.buttons[1]?.pressed,
+    y: gp.buttons[3]?.pressed,
   };
-  const fire = { up: () => move(-1), down: () => move(1), left: () => change(-1), right: () => change(1), a: accept, b: back };
+  const fire = { up: () => move(-1), down: () => move(1), left: () => change(-1), right: () => change(1), a: accept, b: back, y: startBattle };
   for (const key in input) {
     if (input[key]) {
-      const repeat = key === 'a' || key === 'b' ? Infinity : 160;
-      if (!pad.held[key]) { fire[key](); pad.next[key] = now + 380; }
+      const repeat = key === 'a' || key === 'b' || key === 'y' ? Infinity : 160;
+      if (!pad.held[key]) {
+        if (battle.on) endBattle(); // any button ends the battle
+        else fire[key]();
+        pad.next[key] = now + 380;
+      }
+      else if (battle.on) { /* held through the battle: ignore */ }
       else if (now > pad.next[key]) { fire[key](); pad.next[key] = now + repeat; }
     }
     pad.held[key] = input[key];
@@ -825,16 +833,29 @@ function patchHoodieMaterial(material) {
 }
 
 let character; // root of the model on screen
-let idleClip; // Mixamo "Standard Idle", shipped with Ch28 and shared with Ch06
-const sourceRest = {}; // Ch28's rest rotations, keyed by bone name without the mixamorig prefix
 const boneKey = (name) => name.replace(/^mixamorig\d*:?/, '');
+// a skeleton's rest pose, keyed by bone name without the mixamorig prefix
+function restPose(root) {
+  const rest = {};
+  root.traverse((o) => {
+    if (/^mixamorig/.test(o.name)) rest[boneKey(o.name)] = { q: o.quaternion.clone(), p: o.position.clone(), node: o };
+  });
+  return rest;
+}
+let idleSource; // Mixamo "Standard Idle", shipped with Ch28 and shared with Ch06
+const loadHeadspin = () => (loadHeadspin.p ??= new GLTFLoader().loadAsync('./assets/headspin.glb?v=1').then((g) => ({
+  rest: restPose(g.scene),
+  start: g.animations.find((a) => a.name === 'headspin-start'),
+  loop: g.animations.find((a) => a.name === 'headspin-loop'),
+})));
 
 async function loadModel(model) {
   if (model.loading) return model.loading;
   model.loading = (async () => {
-    const [gltf, mask] = await Promise.all([
+    const [gltf, mask, headspin] = await Promise.all([
       new GLTFLoader().loadAsync(model.file),
       model.mask ? new THREE.TextureLoader().loadAsync(model.mask) : null,
+      loadHeadspin(),
     ]);
     if (mask) {
       mask.flipY = false;
@@ -842,9 +863,7 @@ async function loadModel(model) {
     }
     model.maskTexture = mask ?? fullMask;
     const root = gltf.scene;
-    const bones = {};
     root.traverse((o) => {
-      if (o.isBone) bones[boneKey(o.name)] = o;
       if (!o.isMesh) return;
       o.castShadow = true;
       o.frustumCulled = false;
@@ -863,16 +882,26 @@ async function loadModel(model) {
       }
     });
 
-    if (gltf.animations[0]) {
-      idleClip = gltf.animations[0];
-      for (const [key, bone] of Object.entries(bones)) sourceRest[key] = bone.quaternion.clone();
-    } else {
-      await MODELS[0].loading; // the idle comes with the first model
-    }
-    model.mixer = new THREE.AnimationMixer(root);
-    const clip = gltf.animations[0] ?? retarget(idleClip, bones);
-    model.mixer.clipAction(clip).play();
-    model.mixer.update(0);
+    const rest = restPose(root);
+    if (gltf.animations[0]) idleSource = { clip: gltf.animations[0], rest };
+    else await MODELS[0].loading; // the idle comes with the first model
+    const mixer = new THREE.AnimationMixer(root);
+    const action = (src, clip) => mixer.clipAction(retarget(clip, src.rest, rest));
+    model.mixer = mixer;
+    model.actions = {
+      idle: action(idleSource, idleSource.clip),
+      start: action(headspin, headspin.start),
+      loop: action(headspin, headspin.loop),
+    };
+    model.actions.start.setLoop(THREE.LoopOnce, 1);
+    model.actions.start.clampWhenFinished = true;
+    // the start clip ends on the loop's first frame, so hand over almost instantly
+    mixer.addEventListener('finished', (e) => {
+      if (e.action !== model.actions.start || !battle.on) return;
+      model.actions.loop.reset().play().crossFadeFrom(model.actions.start, 0.06, false);
+    });
+    model.actions.idle.play();
+    mixer.update(0);
 
     // stand on the floor, centred
     root.updateMatrixWorld(true);
@@ -888,31 +917,83 @@ async function loadModel(model) {
   return model.loading;
 }
 
-// Play another Mixamo model's clip on this skeleton. Each key is applied as a change
-// from the source's rest pose on top of this skeleton's own rest pose, and only
-// rotations are kept, since the two have different proportions.
-function retarget(clip, bones) {
+// Play a Mixamo clip on a (possibly different) Mixamo skeleton. Each rotation key is
+// applied as a change from the source's rest pose on top of the target's own rest
+// pose. The hips also keep their movement, scaled to the target's hip height; other
+// translations are dropped since the bodies have different proportions.
+function retarget(clip, sourceRest, targetRest) {
   const tracks = [];
-  const _rest = new THREE.Quaternion();
-  const _k = new THREE.Quaternion();
+  const q = new THREE.Quaternion();
+  const v = new THREE.Vector3();
   for (const track of clip.tracks) {
     const [node, prop] = track.name.split('.');
     const key = boneKey(node);
-    const bone = bones[key];
-    if (prop !== 'quaternion' || !bone || !sourceRest[key]) continue;
-    const delta = sourceRest[key].clone().invert();
-    _rest.copy(bone.quaternion);
+    const src = sourceRest[key];
+    const dst = targetRest[key];
+    if (!src || !dst) continue;
     const values = track.values.slice();
-    for (let i = 0; i < values.length; i += 4) {
-      _k.fromArray(values, i).premultiply(delta).premultiply(_rest);
-      _k.toArray(values, i);
+    if (prop === 'quaternion') {
+      const delta = src.q.clone().invert();
+      for (let i = 0; i < values.length; i += 4) {
+        q.fromArray(values, i).premultiply(delta).premultiply(dst.q);
+        q.toArray(values, i);
+      }
+      tracks.push(new THREE.QuaternionKeyframeTrack(`${dst.node.name}.quaternion`, track.times, values));
+    } else if (prop === 'position' && key === 'Hips') {
+      const scale = dst.p.length() / src.p.length();
+      for (let i = 0; i < values.length; i += 3) {
+        v.fromArray(values, i).sub(src.p).multiplyScalar(scale).add(dst.p);
+        v.toArray(values, i);
+      }
+      tracks.push(new THREE.VectorKeyframeTrack(`${dst.node.name}.position`, track.times, values));
     }
-    tracks.push(new THREE.QuaternionKeyframeTrack(`${bone.name}.quaternion`, track.times, values));
   }
   return new THREE.AnimationClip(clip.name, clip.duration, tracks);
 }
 
+// ---------------------------------------------------------------------------
+// Breakdance battle: headspin until the next click, tap or key
+// ---------------------------------------------------------------------------
+const battle = { on: false, since: 0, until: 0, endedAt: 0 };
+function startBattle() {
+  const model = MODELS[state.model];
+  if (battle.on || !model.actions) return;
+  battle.on = true;
+  battle.since = performance.now();
+  const { idle, start, loop } = model.actions;
+  loop.stop();
+  start.reset().play().crossFadeFrom(idle, 0.35, false);
+  document.documentElement.classList.add('is-battle');
+  sfx.accept();
+}
+function endBattle() {
+  if (!battle.on) return;
+  battle.on = false;
+  battle.endedAt = performance.now();
+  battle.until = battle.endedAt + 900;
+  document.documentElement.classList.remove('is-battle');
+  for (const model of MODELS) {
+    if (!model.actions) continue;
+    const { idle, start, loop } = model.actions;
+    if (!start.isRunning() && !loop.isRunning()) continue;
+    idle.reset().play();
+    if (loop.isRunning()) { idle.crossFadeFrom(loop, 0.6, false); start.stop(); }
+    else { idle.crossFadeFrom(start, 0.6, false); loop.stop(); }
+  }
+  sfx.back();
+}
+// any click or tap ends it (the one that started it has already happened)
+addEventListener('pointerdown', () => {
+  if (battle.on && performance.now() - battle.since > 150) endBattle();
+}, true);
+$('battle-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (performance.now() - battle.endedAt < 400) return; // this click just ended one
+  startBattle();
+});
+
 async function setModel(i) {
+  endBattle();
   const next = wrap(i, MODELS.length);
   state.model = next;
   const model = MODELS[next];
@@ -1121,7 +1202,9 @@ function tick(now) {
 
   hoodieUniforms.hoodieColor.value.lerp(targetColor, 1 - Math.exp(-dt * 10));
   const active = MODELS[state.model];
-  if (active.root?.visible && !reduce.matches) active.mixer.update(dt);
+  // reduced motion keeps the idle still, but a battle the visitor asked for still plays
+  const animate = !reduce.matches || battle.on || now < battle.until;
+  if (active.root?.visible && animate) active.mixer.update(dt);
   neonLight.intensity = 3.5 + (noise1(t * 3, 11) > 0.55 ? -1.6 : 0); // a little neon flicker
 
   // zooming in also tilts the aim up toward the chest, where the print is
