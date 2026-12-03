@@ -8,6 +8,28 @@ const stage = canvas.parentElement;
 const hero = stage.closest('.hero');
 const eventSection = document.querySelector('#poster');
 
+// Smooth 1D gradient noise, two octaves, roughly in [-1, 1]. `seed` picks an independent channel.
+function gradient(i, seed) {
+  const h = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453;
+  return (h - Math.floor(h)) * 2 - 1;
+}
+function noise1(x, seed) {
+  const i = Math.floor(x);
+  const f = x - i;
+  const u = f * f * f * (f * (f * 6 - 15) + 10);
+  return THREE.MathUtils.lerp(gradient(i, seed) * f, gradient(i + 1, seed) * (f - 1), u) * 2;
+}
+function drift(x, seed) {
+  return (noise1(x, seed) + noise1(x * 2.03 + 17.3, seed) * 0.35) / 1.35;
+}
+
+// Logo idle motion: largest swing either side of its rest pose, in degrees, and bob height.
+const LOGO_MAX_DEG = { tilt: 1.5, turn: 4, roll: 0.5 };
+const LOGO_BOB = 0.04;
+function wobble(x, seed, maxDeg) {
+  return THREE.MathUtils.degToRad(THREE.MathUtils.clamp(drift(x, seed), -1, 1) * maxDeg);
+}
+
 async function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   const scene = new THREE.Scene();
@@ -467,8 +489,12 @@ async function start() {
     halo.material.uniforms.strength.value = 1 - THREE.MathUtils.smoothstep(phase, 0.06, 0.23);
     halo.visible = phase < 0.23;
     scene.environmentRotation.y = -0.45 + Math.sin(time * 0.45) * 0.85;
-    logo.position.y = Math.sin(time * 1.1) * 0.13;
-    logo.rotation.set(-0.13 + Math.sin(time * 0.6) * 0.09, -0.24 + Math.sin(time * 0.75) * 0.42, 0.035);
+    logo.position.y = drift(time * 0.22, 1) * LOGO_BOB;
+    logo.rotation.set(
+      -0.13 + wobble(time * 0.17, 2, LOGO_MAX_DEG.tilt),
+      -0.24 + wobble(time * 0.13, 3, LOGO_MAX_DEG.turn),
+      0.035 + wobble(time * 0.15, 4, LOGO_MAX_DEG.roll),
+    );
 
     if (arrival < 0.999) {
       streaks.uniforms.speed.value = speed * (1 - arrival);
