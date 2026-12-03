@@ -31,7 +31,7 @@ const HOODIES = [
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const VIEWS = ['Front', 'Back'];
 
-// The two Mixamo models. `print` says where the chest and back sit on each one's
+// The Mixamo models. `print` says where the chest and back sit on each one's
 // texture (glTF UV, top-left origin), measured in Blender by ray-casting the rest
 // pose; mToUv converts body metres to UV. Ch28's hoodie is its own mesh; Ch06's
 // is part of the body, so it needs a mask texture.
@@ -45,6 +45,13 @@ const MODELS = [
     id: 'ch06', name: '2', file: './assets/character-ch06.glb?v=1', mask: './assets/hoodie-mask-ch06.png?v=1',
     isHoodie: (o) => o.material.name === 'Ch06_body',
     print: { front: { u: 0.161, v: 0.765 }, back: { u: 0.434, v: 0.762 }, mToUv: 0.48 },
+  },
+  {
+    // Ch02 ships with her own idle; her sweatshirt is split from the shorts into its own mesh.
+    // She is slimmer, so mToUv is set below her true 0.51 to shrink the prints to her back
+    id: 'ch02', name: '3', file: './assets/character-ch02.glb?v=1',
+    isHoodie: (o) => o.name === 'Ch02_Sweatshirt',
+    print: { front: { u: 0.159, v: 0.835 }, back: { u: 0.722, v: 0.845 }, mToUv: 0.42 },
   },
 ];
 
@@ -842,7 +849,6 @@ function restPose(root) {
   });
   return rest;
 }
-let idleSource; // Mixamo "Standard Idle", shipped with Ch28 and shared with Ch06
 const loadHeadspin = () => (loadHeadspin.p ??= new GLTFLoader().loadAsync('./assets/headspin.glb?v=1').then((g) => ({
   rest: restPose(g.scene),
   start: g.animations.find((a) => a.name === 'headspin-start'),
@@ -883,13 +889,15 @@ async function loadModel(model) {
     });
 
     const rest = restPose(root);
-    if (gltf.animations[0]) idleSource = { clip: gltf.animations[0], rest };
-    else await MODELS[0].loading; // the idle comes with the first model
+    // a model's own idle if it has one, else the first model's
+    if (gltf.animations[0]) model.idleSource = { clip: gltf.animations[0], rest };
+    else model.idleSource = (await MODELS[0].loading).idleSource;
+    const idle = model.idleSource;
     const mixer = new THREE.AnimationMixer(root);
     const action = (src, clip) => mixer.clipAction(retarget(clip, src.rest, rest));
     model.mixer = mixer;
     model.actions = {
-      idle: action(idleSource, idleSource.clip),
+      idle: action(idle, idle.clip),
       start: action(headspin, headspin.start),
       loop: action(headspin, headspin.loop),
     };
