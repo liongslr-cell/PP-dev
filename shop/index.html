@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./shop.css?v=21" />
+    <link rel="stylesheet" href="./shop.css?v=23" />
     <script type="importmap">
       {
         "imports": {
@@ -45,6 +45,12 @@
       </section>
     </main>
 
+    <div class="box model-box" id="model-box" role="group" aria-label="Model">
+      <button class="arrow" type="button" data-dir="-1" aria-label="Previous model">◂</button>
+      <span class="model-label">Model <b id="model-name">1</b></span>
+      <button class="arrow" type="button" data-dir="1" aria-label="Next model">▸</button>
+    </div>
+
     <button class="box bag-btn" id="bag-btn" type="button" aria-label="Bag">
       <svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" /><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" /></svg>
       <span class="bag-label">Bag</span>
@@ -70,6 +76,6 @@
     <p class="toast" id="toast" role="status"></p>
     <div class="crt" aria-hidden="true"></div>
 
-    <script type="module" src="./shop.js?v=22"></script>
+    <script type="module" src="./shop.js?v=27"></script>
   </body>
 </html>

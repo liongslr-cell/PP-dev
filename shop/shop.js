@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // ---------------------------------------------------------------------------
 // Catalogue (placeholder designs and prices)
@@ -30,18 +31,28 @@ const HOODIES = [
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const VIEWS = ['Front', 'Back'];
 
-// Where the chest and back sit on the character's texture (glTF UV, top-left origin).
-// Measured in Blender by ray-casting the rest pose: 0.1 m on the body ≈ 0.048 in UV.
-const PRINT_AREA = {
-  front: { u: 0.161, v: 0.765 },
-  back: { u: 0.434, v: 0.762 },
-};
-const M_TO_UV = 0.48;
+// The two Mixamo models. `print` says where the chest and back sit on each one's
+// texture (glTF UV, top-left origin), measured in Blender by ray-casting the rest
+// pose; mToUv converts body metres to UV. Ch28's hoodie is its own mesh; Ch06's
+// is part of the body, so it needs a mask texture.
+const MODELS = [
+  {
+    id: 'ch28', name: '1', file: './assets/character-ch28.glb?v=1',
+    isHoodie: (o) => o.name === 'Ch28_Hoody',
+    print: { front: { u: 0.74, v: 0.78 }, back: { u: 0.14, v: 0.785 }, mToUv: 0.55 },
+  },
+  {
+    id: 'ch06', name: '2', file: './assets/character-ch06.glb?v=1', mask: './assets/hoodie-mask-ch06.png?v=1',
+    isHoodie: (o) => o.material.name === 'Ch06_body',
+    print: { front: { u: 0.161, v: 0.765 }, back: { u: 0.434, v: 0.762 }, mToUv: 0.48 },
+  },
+];
 
 // ---------------------------------------------------------------------------
 // State
 // ---------------------------------------------------------------------------
 const state = {
+  model: 0,
   hoodie: 0,
   size: 2,
   view: 0,
@@ -89,10 +100,11 @@ const rows = [
   { id: 'size', label: 'Size', get: () => SIZES[state.size], step: (d) => { state.size = wrap(state.size + d, SIZES.length); } },
   { id: 'view', label: 'View', get: () => VIEWS[state.view], step: (d) => { state.view = wrap(state.view + d, 2); turnTo(state.view); } },
   { id: 'add', label: 'Add to bag', action: addToBag },
+  { id: 'model', label: 'Model', get: () => MODELS[state.model].name, step: (d) => setModel(state.model + d) },
   { id: 'bag', label: 'Bag', action: openBag },
 ];
 // rows drawn somewhere other than the menu list
-const OWN_UI = { hoodie: 'cards', add: 'add-btn', bag: 'bag-btn' };
+const OWN_UI = { hoodie: 'cards', add: 'add-btn', model: 'model-box', bag: 'bag-btn' };
 
 function wrap(i, n) { return (i % n + n) % n; }
 
@@ -126,23 +138,30 @@ function renderMenu() {
   renderItem();
 }
 
-// "Add to bag" box under the menu and the bag button in the corner are rows too,
-// so arrow keys and a gamepad reach them like everything else.
+// "Add to bag" box under the menu, the model switch (bottom left) and the bag button
+// (bottom right) are rows too, so arrow keys and a gamepad reach them like everything else.
 const addBtn = $('add-btn');
 const bagBtn = $('bag-btn');
+const modelBox = $('model-box');
 function renderButtons() {
   addBtn.classList.toggle('is-active', rows[state.row].id === 'add');
+  modelBox.classList.toggle('is-active', rows[state.row].id === 'model');
+  $('model-name').textContent = MODELS[state.model].name;
   bagBtn.classList.toggle('is-active', rows[state.row].id === 'bag');
   $('bag-count').textContent = state.bag.length;
   bagBtn.classList.toggle('has-items', state.bag.length > 0);
   bagBtn.setAttribute('aria-label', `Bag, ${state.bag.length} item${state.bag.length === 1 ? '' : 's'}`);
 }
-for (const [el, id] of [[addBtn, 'add'], [bagBtn, 'bag']]) {
+for (const [el, id] of [[addBtn, 'add'], [bagBtn, 'bag'], [modelBox, 'model']]) {
   const index = rows.findIndex((r) => r.id === id);
   el.addEventListener('pointerenter', (e) => {
     if (e.pointerType === 'mouse' && state.row !== index && !state.bagOpen) { state.row = index; sfx.move(); renderMenu(); }
   });
-  el.addEventListener('click', () => { state.row = index; rows[index].action(); });
+  el.addEventListener('click', (e) => {
+    state.row = index;
+    if (rows[index].action) rows[index].action();
+    else change(Number(e.target.closest('[data-dir]')?.dataset.dir ?? 1));
+  });
 }
 
 function arrowButton(char, dir, rowIndex) {
@@ -175,9 +194,10 @@ function renderCards() {
     card.setAttribute('role', 'option');
     card.setAttribute('aria-selected', i === state.hoodie);
     card.setAttribute('aria-label', `${h.name}, ${h.colour}, €${h.price}`);
-    if (h.thumb) {
+    const thumb = MODELS[state.model].thumbs?.[i];
+    if (thumb) {
       const img = document.createElement('img');
-      img.src = h.thumb;
+      img.src = thumb;
       img.alt = '';
       img.draggable = false;
       card.append(img);
@@ -614,21 +634,42 @@ function buildRoom() {
   lamp.position.set(2.3, 0.75, -1.62);
   room.add(lamp);
 
-  // beat-up couch in the left foreground
-  const fabric = lambert({ color: '#2f4b3f' });
+  // puffy 70s/80s couch in the left foreground: rolled arms, fat cushions, low base
+  const frameFabric = lambert({ color: '#2b4639' });
+  const cushionFabric = lambert({ color: '#365b4a' });
+  const rounded = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
   const couch = new THREE.Group();
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.9), fabric);
-  seat.position.y = 0.21;
-  const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 0.22), fabric);
-  back.position.set(0, 0.62, -0.34);
-  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.9), fabric);
-  armL.position.set(-1.1, 0.31, 0);
-  const armR = armL.clone();
-  armR.position.x = 1.1;
-  const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.14), lambert({ color: '#e8a33d' }));
-  cushion.position.set(0.55, 0.58, -0.16);
-  cushion.rotation.set(-0.25, 0, 0.18);
-  couch.add(seat, back, armL, armR, cushion);
+  const couchBase = rounded(2.2, 0.2, 0.86, 0.08, frameFabric);
+  couchBase.position.y = 0.16;
+  const backFrame = rounded(2.06, 0.5, 0.2, 0.09, frameFabric);
+  backFrame.position.set(0, 0.5, -0.33);
+  couch.add(couchBase, backFrame);
+  for (const side of [-1, 1]) {
+    const arm = rounded(0.28, 0.46, 0.86, 0.12, frameFabric);
+    arm.position.set(side * 0.97, 0.3, 0);
+    const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.86, 12), frameFabric);
+    roll.rotation.x = Math.PI / 2;
+    roll.position.set(side * 0.99, 0.55, 0);
+    couch.add(arm, roll);
+  }
+  for (const x of [-0.56, 0, 0.56]) {
+    const seat = rounded(0.58, 0.2, 0.7, 0.09, cushionFabric);
+    seat.position.set(x, 0.35, 0.06);
+    const back = rounded(0.58, 0.46, 0.2, 0.1, cushionFabric);
+    back.position.set(x, 0.66, -0.2);
+    back.rotation.x = -0.14;
+    couch.add(seat, back);
+  }
+  const legMat = lambert({ color: '#2a1a10' });
+  for (const [x, z] of [[-1, -0.36], [1, -0.36], [-1, 0.36], [1, 0.36]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.07, 8), legMat);
+    leg.position.set(x, 0.035, z);
+    couch.add(leg);
+  }
+  const pillow = rounded(0.42, 0.36, 0.14, 0.07, lambert({ color: '#e8a33d' }));
+  pillow.position.set(0.56, 0.62, -0.06);
+  pillow.rotation.set(-0.25, 0, 0.18);
+  couch.add(pillow);
   couch.position.set(-2.55, 0, 1.25);
   couch.rotation.y = 1.15;
   room.add(couch);
@@ -696,11 +737,10 @@ function drawText(ctx, text, cx, cy, widthUV, font, color, { scaleY = 0.88, trac
 function drawPrint(h) {
   const ctx = printCanvas.getContext('2d');
   ctx.clearRect(0, 0, PRINT_SIZE, PRINT_SIZE);
-  const f = PRINT_AREA.front;
-  const b = PRINT_AREA.back;
+  const { front: f, back: b, mToUv } = MODELS[state.model].print;
   const display = '800 100px Benzin';
   const small = '600 100px Inter';
-  const m = (metres) => metres * M_TO_UV; // body metres -> UV
+  const m = (metres) => metres * mToUv; // body metres -> UV
 
   switch (h.id) {
     case 'pit-black':
@@ -744,15 +784,18 @@ function drawPrint(h) {
 // ---------------------------------------------------------------------------
 // Character
 // ---------------------------------------------------------------------------
+// White = all hoodie (for a model whose hoodie is its own mesh)
+const fullMask = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+fullMask.needsUpdate = true;
 const hoodieUniforms = {
-  hoodieMask: { value: null },
+  hoodieMask: { value: fullMask },
   hoodiePrint: { value: printTexture },
   hoodieColor: { value: new THREE.Color(HOODIES[0].body) },
   hoodieOnly: { value: 0 },
 };
 const targetColor = new THREE.Color(HOODIES[0].body);
 
-function patchBodyMaterial(material) {
+function patchHoodieMaterial(material) {
   material.roughness = 0.9;
   material.metalness = 0;
   material.onBeforeCompile = (shader) => {
@@ -781,95 +824,111 @@ function patchBodyMaterial(material) {
   material.needsUpdate = true;
 }
 
-const bones = {};
-const basePose = {};
-let character;
+let character; // root of the model on screen
+let idleClip; // Mixamo "Standard Idle", shipped with Ch28 and shared with Ch06
+const sourceRest = {}; // Ch28's rest rotations, keyed by bone name without the mixamorig prefix
+const boneKey = (name) => name.replace(/^mixamorig\d*:?/, '');
 
-async function loadCharacter() {
-  const [gltf, mask] = await Promise.all([
-    new GLTFLoader().loadAsync('./assets/character.glb?v=2'),
-    new THREE.TextureLoader().loadAsync('./assets/hoodie-mask.png?v=2'),
-  ]);
-  mask.flipY = false;
-  mask.colorSpace = THREE.NoColorSpace;
-  hoodieUniforms.hoodieMask.value = mask;
-
-  character = gltf.scene;
-  character.traverse((o) => {
-    if (o.isMesh) {
+async function loadModel(model) {
+  if (model.loading) return model.loading;
+  model.loading = (async () => {
+    const [gltf, mask] = await Promise.all([
+      new GLTFLoader().loadAsync(model.file),
+      model.mask ? new THREE.TextureLoader().loadAsync(model.mask) : null,
+    ]);
+    if (mask) {
+      mask.flipY = false;
+      mask.colorSpace = THREE.NoColorSpace;
+    }
+    model.maskTexture = mask ?? fullMask;
+    const root = gltf.scene;
+    const bones = {};
+    root.traverse((o) => {
+      if (o.isBone) bones[boneKey(o.name)] = o;
+      if (!o.isMesh) return;
       o.castShadow = true;
       o.frustumCulled = false;
-      if (o.material.name === 'Ch06_body') patchBodyMaterial(o.material);
-      else o.material.roughness = Math.max(o.material.roughness, 0.7);
+      if (model.isHoodie(o)) {
+        o.userData.hoodie = true;
+        o.material = o.material.clone(); // other parts may share the original
+        patchHoodieMaterial(o.material);
+      } else {
+        o.material.roughness = Math.max(o.material.roughness, 0.7);
+      }
+      if (o.material.transparent) {
+        // hair cards: hard cut-out edges suit the retro look and avoid sorting issues
+        o.material.transparent = false;
+        o.material.alphaTest = 0.5;
+        o.material.depthWrite = true;
+      }
+    });
+
+    if (gltf.animations[0]) {
+      idleClip = gltf.animations[0];
+      for (const [key, bone] of Object.entries(bones)) sourceRest[key] = bone.quaternion.clone();
+    } else {
+      await MODELS[0].loading; // the idle comes with the first model
     }
-    if (o.isBone) {
-      const name = o.name.replace(/^mixamorig\d*:?/, '');
-      bones[name] = o;
+    model.mixer = new THREE.AnimationMixer(root);
+    const clip = gltf.animations[0] ?? retarget(idleClip, bones);
+    model.mixer.clipAction(clip).play();
+    model.mixer.update(0);
+
+    // stand on the floor, centred
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    root.position.x -= (box.min.x + box.max.x) / 2;
+    root.position.z -= (box.min.z + box.max.z) / 2;
+    root.position.y -= box.min.y;
+    root.visible = false;
+    turntable.add(root);
+    model.root = root;
+    return model;
+  })();
+  return model.loading;
+}
+
+// Play another Mixamo model's clip on this skeleton. Each key is applied as a change
+// from the source's rest pose on top of this skeleton's own rest pose, and only
+// rotations are kept, since the two have different proportions.
+function retarget(clip, bones) {
+  const tracks = [];
+  const _rest = new THREE.Quaternion();
+  const _k = new THREE.Quaternion();
+  for (const track of clip.tracks) {
+    const [node, prop] = track.name.split('.');
+    const key = boneKey(node);
+    const bone = bones[key];
+    if (prop !== 'quaternion' || !bone || !sourceRest[key]) continue;
+    const delta = sourceRest[key].clone().invert();
+    _rest.copy(bone.quaternion);
+    const values = track.values.slice();
+    for (let i = 0; i < values.length; i += 4) {
+      _k.fromArray(values, i).premultiply(delta).premultiply(_rest);
+      _k.toArray(values, i);
     }
-  });
-  turntable.add(character);
-
-  // stand on the floor, centred
-  character.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(character);
-  character.position.x -= (box.min.x + box.max.x) / 2;
-  character.position.z -= (box.min.z + box.max.z) / 2;
-  character.position.y -= box.min.y;
-
-  relaxPose();
-  for (const [name, bone] of Object.entries(bones)) basePose[name] = bone.quaternion.clone();
-}
-
-// Rotate a bone by a world-space rotation, keeping the rest of the chain.
-const _q = new THREE.Quaternion();
-const _pq = new THREE.Quaternion();
-function rotateWorld(bone, axis, angle) {
-  if (!bone) return;
-  bone.parent.getWorldQuaternion(_pq);
-  const worldQ = bone.getWorldQuaternion(new THREE.Quaternion());
-  _q.setFromAxisAngle(axis, angle);
-  worldQ.premultiply(_q);
-  bone.quaternion.copy(_pq.invert().multiply(worldQ));
-  bone.updateMatrixWorld(true);
-}
-
-// T-pose -> relaxed standing pose
-function relaxPose() {
-  const fwd = new THREE.Vector3(0, 0, 1);
-  const up = new THREE.Vector3(0, 1, 0);
-  const side = (bone) => Math.sign(bone.getWorldPosition(new THREE.Vector3()).x - 0) || 1;
-  for (const s of ['Left', 'Right']) {
-    const arm = bones[`${s}Arm`];
-    const fore = bones[`${s}ForeArm`];
-    const hand = bones[`${s}Hand`];
-    if (!arm) continue;
-    const dir = side(arm);
-    rotateWorld(arm, fwd, -dir * 1.28);
-    rotateWorld(arm, up, dir * 0.12);
-    rotateWorld(fore, new THREE.Vector3(1, 0, 0), -0.22);
-    rotateWorld(fore, fwd, -dir * 0.08);
-    rotateWorld(hand, new THREE.Vector3(0, 1, 0), dir * 0.5);
+    tracks.push(new THREE.QuaternionKeyframeTrack(`${bone.name}.quaternion`, track.times, values));
   }
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks);
 }
 
-// Small noise-driven idle on top of the relaxed pose.
-const IDLE = [
-  ['Spine', new THREE.Vector3(1, 0, 0), 0.012, 0.31, 1],
-  ['Spine1', new THREE.Vector3(0, 0, 1), 0.01, 0.23, 2],
-  ['Spine2', new THREE.Vector3(1, 0, 0), 0.015, 0.4, 3],
-  ['Neck', new THREE.Vector3(0, 1, 0), 0.05, 0.17, 4],
-  ['Head', new THREE.Vector3(1, 0, 0), 0.03, 0.21, 5],
-  ['LeftArm', new THREE.Vector3(0, 0, 1), 0.025, 0.27, 6],
-  ['RightArm', new THREE.Vector3(0, 0, 1), 0.025, 0.29, 7],
-];
-const _iq = new THREE.Quaternion();
-function idle(t) {
-  for (const [name, axis, amp, speed, seed] of IDLE) {
-    const bone = bones[name];
-    if (!bone || !basePose[name]) continue;
-    _iq.setFromAxisAngle(axis, noise1(t * speed, seed) * amp + (name.startsWith('Spine') ? Math.sin(t * 1.6) * 0.006 : 0));
-    bone.quaternion.copy(basePose[name]).multiply(_iq);
-  }
+async function setModel(i) {
+  const next = wrap(i, MODELS.length);
+  state.model = next;
+  const model = MODELS[next];
+  if (!model.root) toast('Loading model…');
+  await loadModel(model);
+  if (state.model !== next) return; // switched again while loading
+  showModel(model);
+  renderMenu();
+}
+
+function showModel(model) {
+  for (const m of MODELS) if (m.root) m.root.visible = m === model;
+  character = model.root;
+  hoodieUniforms.hoodieMask.value = model.maskTexture;
+  if (!model.thumbs) renderThumbnails(model);
+  drawPrint(HOODIES[state.hoodie]);
 }
 
 // ---------------------------------------------------------------------------
@@ -979,7 +1038,7 @@ addEventListener('resize', resize);
 // ---------------------------------------------------------------------------
 // Card thumbnails: render each hoodie on its own, like a ghost-mannequin shot
 // ---------------------------------------------------------------------------
-function renderThumbnails() {
+function renderThumbnails(model) {
   const W = 240;
   const H = 300;
   const cam = new THREE.PerspectiveCamera(22, W / H, 0.1, 20);
@@ -988,7 +1047,7 @@ function renderThumbnails() {
 
   const hidden = [];
   character.traverse((o) => {
-    if (o.isMesh && o.material.name !== 'Ch06_body' && o.visible) { o.visible = false; hidden.push(o); }
+    if (o.isMesh && !o.userData.hoodie && o.visible) { o.visible = false; hidden.push(o); }
   });
   const saved = {
     background: scene.background, fog: scene.fog, neon: neonLight.intensity, lamp: lampLight.intensity,
@@ -1009,13 +1068,14 @@ function renderThumbnails() {
   out.width = W;
   out.height = H;
   const ctx = out.getContext('2d');
+  model.thumbs = [];
   for (const h of HOODIES) {
     hoodieUniforms.hoodieColor.value.set(h.body);
     drawPrint(h);
     renderer.render(scene, cam);
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(renderer.domElement, 0, 0);
-    h.thumb = out.toDataURL('image/png');
+    model.thumbs.push(out.toDataURL('image/png'));
   }
 
   hidden.forEach((o) => { o.visible = true; });
@@ -1060,7 +1120,8 @@ function tick(now) {
   turntable.rotation.y = spin.value + drift;
 
   hoodieUniforms.hoodieColor.value.lerp(targetColor, 1 - Math.exp(-dt * 10));
-  if (character) idle(t);
+  const active = MODELS[state.model];
+  if (active.root?.visible && !reduce.matches) active.mixer.update(dt);
   neonLight.intensity = 3.5 + (noise1(t * 3, 11) > 0.55 ? -1.6 : 0); // a little neon flicker
 
   // zooming in also tilts the aim up toward the chest, where the print is
@@ -1085,14 +1146,16 @@ async function start() {
   drawPrint(HOODIES[state.hoodie]);
   buildRoom();
   try {
-    await loadCharacter();
+    await loadModel(MODELS[state.model]);
   } catch (err) {
     console.error(err);
     $('loading').querySelector('span').textContent = 'Could not load the character';
     return;
   }
-  renderThumbnails();
+  showModel(MODELS[state.model]);
   renderMenu();
+  // fetch the other model in the background so switching is instant
+  setTimeout(() => MODELS.forEach((m) => loadModel(m).catch(console.error)), 1500);
   document.documentElement.classList.add('loaded');
   requestAnimationFrame(tick);
 }
