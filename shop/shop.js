@@ -909,6 +909,13 @@ async function loadModel(model) {
     root.position.x -= (box.min.x + box.max.x) / 2;
     root.position.z -= (box.min.z + box.max.z) / 2;
     root.position.y -= box.min.y;
+    model.baseY = root.position.y;
+    model.lift = 0;
+    // body parts that touch the floor in the headspin, with how far their joint sits
+    // inside the surface (skull, palm, kneecap); used to keep them above the floor
+    model.contacts = [['HeadTop_End', 0.045], ['LeftHand', 0.04], ['RightHand', 0.04], ['LeftLeg', 0.065], ['RightLeg', 0.065]]
+      .map(([key, depth]) => [rest[key]?.node, depth])
+      .filter(([node]) => node);
     root.visible = false;
     turntable.add(root);
     model.root = root;
@@ -955,6 +962,20 @@ function retarget(clip, sourceRest, targetRest) {
 // Breakdance battle: headspin until the next click, tap or key
 // ---------------------------------------------------------------------------
 const battle = { on: false, since: 0, until: 0, endedAt: 0 };
+// The clips were made for the floor of the original animation, so head, hands and
+// knees can dip below ours. Raise the whole body just enough to keep them on top.
+const _contact = new THREE.Vector3();
+function keepAboveFloor(model, dt) {
+  let need = 0;
+  for (const [node, depth] of model.contacts) {
+    node.getWorldPosition(_contact);
+    need = Math.max(need, depth - (_contact.y - model.lift));
+  }
+  // rise fast so nothing pokes through, settle back down gently
+  model.lift = THREE.MathUtils.damp(model.lift, need, need > model.lift ? 25 : 6, dt);
+  model.root.position.y = model.baseY + model.lift;
+}
+
 function startBattle() {
   const model = MODELS[state.model];
   if (battle.on || !model.actions) return;
@@ -1204,7 +1225,10 @@ function tick(now) {
   const active = MODELS[state.model];
   // reduced motion keeps the idle still, but a battle the visitor asked for still plays
   const animate = !reduce.matches || battle.on || now < battle.until;
-  if (active.root?.visible && animate) active.mixer.update(dt);
+  if (active.root?.visible && animate) {
+    active.mixer.update(dt);
+    keepAboveFloor(active, dt);
+  }
   neonLight.intensity = 3.5 + (noise1(t * 3, 11) > 0.55 ? -1.6 : 0); // a little neon flicker
 
   // zooming in also tilts the aim up toward the chest, where the print is
