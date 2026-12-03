@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#120b10" />
+    <meta name="robots" content="noindex" />
+    <title>Pantha Supply · Edit your fit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./shop.css?v=21" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="loading" id="loading"><span>Loading</span></div>
+
+    <header class="title-bar">
+      <h1 class="title"><a href="../" aria-label="Pantha Supply, back to Pantha"><span>Pantha Supply</span></a></h1>
+    </header>
+
+    <main class="panel" id="panel">
+      <div class="box cards-box" id="cards" role="listbox" aria-label="Hoodies"></div>
+
+      <div class="box menu-box">
+        <ul class="menu" id="menu" role="listbox" aria-label="Customise"></ul>
+      </div>
+
+      <button class="box add-box" id="add-btn" type="button">Add to bag</button>
+
+      <section class="box item-card" id="item-card" aria-live="polite">
+        <div class="item-top">
+          <p class="item-name" id="item-name"></p>
+          <p class="item-price" id="item-price"></p>
+        </div>
+        <p class="item-blurb" id="item-blurb"></p>
+      </section>
+    </main>
+
+    <button class="box bag-btn" id="bag-btn" type="button" aria-label="Bag">
+      <svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" /><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" /></svg>
+      <span class="bag-label">Bag</span>
+      <span class="bag-count" id="bag-count">0</span>
+    </button>
+
+    <aside class="bag" id="bag" hidden aria-label="Bag">
+      <div class="box bag-inner">
+        <h2 class="bag-title">Bag</h2>
+        <ul class="menu bag-list" id="bag-list"></ul>
+        <p class="bag-total" id="bag-total"></p>
+        <p class="bag-note">Prototype: checkout isn't connected yet.</p>
+      </div>
+    </aside>
+
+    <footer class="controls" id="controls">
+      <span><b>↑↓←→</b> = Select</span>
+      <span><b>Drag</b> = Rotate</span>
+      <span class="keys"><b>Esc</b> = Back</span>
+      <span class="pad"><b class="btn-b">B</b> = Back</span>
+    </footer>
+
+    <p class="toast" id="toast" role="status"></p>
+    <div class="crt" aria-hidden="true"></div>
+
+    <script type="module" src="./shop.js?v=19"></script>
+  </body>
+</html>

@@ -22,6 +22,43 @@ section {
   place-items: center;
 }
 .hero { display: block; }
+
+.supply-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 3.6rem;
+  padding-top: env(safe-area-inset-top);
+  background: #fff;
+  color: #000;
+  font: 800 clamp(1.15rem, 3.4vw, 2rem)/1 Benzin, "Arial Black", sans-serif;
+  letter-spacing: -.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.supply-banner:hover,
+.supply-banner:focus-visible {
+  background: #000;
+  color: #fff;
+  outline: none;
+}
+/* two identical runs side by side; sliding the track by half loops seamlessly */
+.supply-track {
+  display: flex;
+  width: max-content;
+  animation: supply-scroll 18s linear infinite;
+}
+.supply-run { display: flex; }
+.supply-run > span { padding-right: 1.6em; }
+.supply-banner:hover .supply-track { animation-duration: 9s; }
+@keyframes supply-scroll { to { transform: translateX(-50%); } }
 .dive-stage {
   position: sticky;
   top: 0;
@@ -122,5 +159,6 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .supply-track { animation: none; }
   .has-scene .hero { min-height: 100svh; }
 }
