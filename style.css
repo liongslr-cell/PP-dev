@@ -41,13 +41,16 @@ section {
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  transition: background .15s, color .15s;
 }
+.supply-banner:focus-visible { outline: none; }
+/* hover: strobe black/white and pump the words */
 .supply-banner:hover,
 .supply-banner:focus-visible {
-  background: #000;
-  color: #fff;
-  outline: none;
+  animation: supply-strobe .16s steps(1, end) infinite;
+}
+.supply-banner:hover .supply-run > span,
+.supply-banner:focus-visible .supply-run > span {
+  animation: supply-pump .22s ease-in-out infinite alternate;
 }
 /* two identical runs side by side; sliding the track by half loops seamlessly */
 .supply-track {
@@ -56,9 +59,17 @@ section {
   animation: supply-scroll 18s linear infinite;
 }
 .supply-run { display: flex; }
-.supply-run > span { padding-right: 1.6em; }
+.supply-run > span { display: inline-block; padding-right: 1.6em; }
 .supply-banner:hover .supply-track { animation-duration: 9s; }
 @keyframes supply-scroll { to { transform: translateX(-50%); } }
+@keyframes supply-strobe {
+  0% { background: #000; color: #fff; }
+  50% { background: #fff; color: #000; }
+}
+@keyframes supply-pump {
+  from { transform: scale(.95); }
+  to { transform: scale(1.05); }
+}
 .dive-stage {
   position: sticky;
   top: 0;
@@ -159,6 +170,12 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .supply-track { animation: none; }
+  .supply-track,
+  .supply-banner:hover,
+  .supply-banner:focus-visible,
+  .supply-banner:hover .supply-run > span,
+  .supply-banner:focus-visible .supply-run > span { animation: none; }
+  .supply-banner:hover,
+  .supply-banner:focus-visible { background: #000; color: #fff; }
   .has-scene .hero { min-height: 100svh; }
 }

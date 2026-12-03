@@ -392,8 +392,8 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#120b10');
-scene.fog = new THREE.Fog('#120b10', 7, 13);
+scene.background = new THREE.Color('#120a0a');
+scene.fog = new THREE.Fog('#120a0a', 7, 13);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.35;
@@ -405,7 +405,7 @@ scene.add(new THREE.AmbientLight('#e9dccf', 1.1));
 const key = new THREE.DirectionalLight('#fff1e0', 1.9);
 key.position.set(2.2, 3.5, 4);
 scene.add(key);
-const neonLight = new THREE.PointLight('#ff5fb8', 3.5, 4, 1.6);
+const neonLight = new THREE.PointLight('#a50f18', 3.5, 4, 1.6);
 neonLight.position.set(-0.1, 2.15, -1.8);
 scene.add(neonLight);
 const lampLight = new THREE.PointLight('#6ef0ff', 3, 3.2, 1.5);
@@ -498,11 +498,11 @@ function buildRoom() {
 
   // striped wallpaper with a small diamond motif
   const wallTex = canvasTexture(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = '#3b2335';
+    ctx.fillStyle = '#3a1618';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#46293f';
+    ctx.fillStyle = '#451b1d';
     for (let x = 0; x < w; x += 32) ctx.fillRect(x, 0, 14, h);
-    ctx.fillStyle = 'rgba(245, 162, 221, .1)';
+    ctx.fillStyle = 'rgba(232, 163, 61, .09)';
     for (let y = 16; y < h; y += 32) {
       for (let x = 23; x < w; x += 32) {
         ctx.beginPath();
@@ -512,7 +512,7 @@ function buildRoom() {
     }
   }, [14, 4.8]);
   const wallMat = lambert({ map: wallTex });
-  const skirting = lambert({ color: '#1d1118' });
+  const skirting = lambert({ color: '#1b0e0d' });
   const wall = (w, x, z, ry) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.4), wallMat);
     m.position.set(x, 1.7, z);
@@ -556,10 +556,10 @@ function buildRoom() {
     ctx.font = `800 ${size}px Benzin, "Arial Black", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = '#ff4fb0';
+    ctx.shadowColor = '#8c0712';
     for (const blur of [28, 14, 4]) {
       ctx.shadowBlur = blur;
-      ctx.fillStyle = blur > 4 ? '#ff4fb0' : '#ffe3f4';
+      ctx.fillStyle = blur > 4 ? '#8c0712' : '#c8141c';
       ctx.fillText('PANTHA PIT', w / 2, h / 2 + 4);
     }
   });
@@ -615,7 +615,7 @@ function buildRoom() {
   room.add(lamp);
 
   // beat-up couch in the left foreground
-  const fabric = lambert({ color: '#7a2c2c' });
+  const fabric = lambert({ color: '#2f4b3f' });
   const couch = new THREE.Group();
   const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.9), fabric);
   seat.position.y = 0.21;
