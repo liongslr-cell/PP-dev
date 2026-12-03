@@ -959,7 +959,7 @@ function retarget(clip, sourceRest, targetRest) {
 }
 
 // ---------------------------------------------------------------------------
-// Breakdance battle: headspin until the next click, tap or key
+// Breakdance: headspin until the next click, tap or key
 // ---------------------------------------------------------------------------
 const battle = { on: false, since: 0, until: 0, endedAt: 0 };
 // The clips were made for the floor of the original animation, so head, hands and
