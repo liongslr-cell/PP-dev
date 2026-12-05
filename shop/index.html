@@ -9,7 +9,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./shop.css?v=27" />
+    <link rel="stylesheet" href="./shop.css?v=28" />
+    <script>
+      if (new URLSearchParams(location.search).get('room') === 'after-hours') {
+        document.documentElement.dataset.room = 'after-hours';
+        document.title = 'After Hours · Pantha Supply';
+        const sheet = document.createElement('link');
+        sheet.rel = 'stylesheet';
+        sheet.href = './after-hours.css?v=4';
+        document.head.append(sheet);
+      }
+    </script>
     <script type="importmap">
       {
         "imports": {
@@ -25,6 +35,8 @@
 
     <header class="title-bar">
       <h1 class="title"><a href="../" aria-label="Pantha Supply, back to Pantha"><span>Pantha Supply</span></a></h1>
+      <a class="room-link enter-after-hours" href="?room=after-hours">After hours</a>
+      <a class="room-link enter-original" href="./">Original shop</a>
     </header>
 
     <main class="panel" id="panel">
@@ -77,6 +89,6 @@
     <p class="toast" id="toast" role="status"></p>
     <div class="crt" aria-hidden="true"></div>
 
-    <script type="module" src="./shop.js?v=33"></script>
+    <script type="module" src="./shop.js?v=39"></script>
   </body>
 </html>

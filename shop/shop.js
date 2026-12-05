@@ -128,6 +128,17 @@ function renderMenu() {
     const label = document.createElement('span');
     label.textContent = row.badge ? `${row.label} (${row.badge()})` : row.label;
     li.append(label);
+    if (afterHours && row.id === 'size') {
+      const meter = document.createElement('span');
+      meter.className = 'size-meter';
+      meter.setAttribute('aria-hidden', 'true');
+      for (let size = 0; size < SIZES.length; size++) {
+        const pip = document.createElement('i');
+        if (size <= state.size) pip.className = 'lit';
+        meter.append(pip);
+      }
+      li.append(meter);
+    }
     if (row.step) {
       const value = document.createElement('span');
       value.className = 'value';
@@ -150,10 +161,25 @@ function renderMenu() {
 const addBtn = $('add-btn');
 const bagBtn = $('bag-btn');
 const modelBox = $('model-box');
+// The After Hours HUD docks the existing model controls beside the wardrobe.
+function mountPlayerRail() {
+  const panel = $('panel');
+  const dock = document.createElement('div');
+  dock.className = 'wardrobe-dock';
+  panel.before(dock);
+  dock.append(modelBox, panel);
+  modelBox.setAttribute('aria-label', 'Select player');
+  modelBox.querySelector('.model-label').firstChild.textContent = 'Select player';
+  const position = document.createElement('span');
+  position.className = 'player-position';
+  position.append($('model-name'), ' / ' + String(MODELS.length).padStart(2, '0'));
+  modelBox.append(position);
+}
+
 function renderButtons() {
   addBtn.classList.toggle('is-active', rows[state.row].id === 'add');
   modelBox.classList.toggle('is-active', rows[state.row].id === 'model');
-  $('model-name').textContent = MODELS[state.model].name;
+  $('model-name').textContent = afterHours ? String(state.model + 1).padStart(2, '0') : MODELS[state.model].name;
   bagBtn.classList.toggle('is-active', rows[state.row].id === 'bag');
   $('bag-count').textContent = state.bag.length;
   bagBtn.classList.toggle('has-items', state.bag.length > 0);
@@ -420,10 +446,11 @@ function noise1(x, seed) {
 // Scene
 // ---------------------------------------------------------------------------
 const canvas = $('stage');
-// Retro look: render at roughly 480 lines with no anti-aliasing, then let the
-// browser stretch it smoothly to the screen (PS2-on-a-CRT softness).
-const RETRO_LINES = 480;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
+// Keep the low-resolution scene buffer; After Hours multisamples its edges.
+const afterHours = document.documentElement.dataset.room === 'after-hours';
+const RETRO_LINES = afterHours ? 640 : 480;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: afterHours, alpha: true, powerPreference: 'low-power' });
+const useAlphaCoverage = afterHours && renderer.getContext().getContextAttributes()?.antialias === true;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
@@ -474,6 +501,7 @@ function seeded(seed) {
 
 let room;
 let mainPoster, neonSign;
+let placeAfterHours;
 // The phone view is narrow, so the back-wall poster and neon sign shift left
 // to stay on screen beside his head.
 function placePoster() {
@@ -483,6 +511,47 @@ function placePoster() {
   mainPoster.position.y = phone ? 1.58 : 1.75;
   if (neonSign) neonSign.position.x = phone ? -0.3 : -0.1;
 }
+function buildCouch(frameFabric, cushionFabric, pillowFabric) {
+  // puffy 70s/80s couch in the left foreground: rolled arms, fat cushions, low base
+
+  const rounded = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
+  const couch = new THREE.Group();
+  const couchBase = rounded(2.2, 0.2, 0.86, 0.08, frameFabric);
+  couchBase.position.y = 0.16;
+  const backFrame = rounded(2.06, 0.5, 0.2, 0.09, frameFabric);
+  backFrame.position.set(0, 0.5, -0.33);
+  couch.add(couchBase, backFrame);
+  for (const side of [-1, 1]) {
+    const arm = rounded(0.28, 0.46, 0.86, 0.12, frameFabric);
+    arm.position.set(side * 0.97, 0.3, 0);
+    const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.86, 12), frameFabric);
+    roll.rotation.x = Math.PI / 2;
+    roll.position.set(side * 0.99, 0.55, 0);
+    couch.add(arm, roll);
+  }
+  for (const x of [-0.56, 0, 0.56]) {
+    const seat = rounded(0.58, 0.2, 0.7, 0.09, cushionFabric);
+    seat.position.set(x, 0.35, 0.06);
+    const back = rounded(0.58, 0.46, 0.2, 0.1, cushionFabric);
+    back.position.set(x, 0.66, -0.2);
+    back.rotation.x = -0.14;
+    couch.add(seat, back);
+  }
+  const legMat = new THREE.MeshLambertMaterial({ color: '#2a1a10' });
+  for (const [x, z] of [[-1, -0.36], [1, -0.36], [-1, 0.36], [1, 0.36]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.07, 8), legMat);
+    leg.position.set(x, 0.035, z);
+    couch.add(leg);
+  }
+  const pillow = rounded(0.42, 0.36, 0.14, 0.07, pillowFabric);
+  pillow.position.set(0.56, 0.62, -0.06);
+  pillow.rotation.set(-0.25, 0, 0.18);
+  couch.add(pillow);
+  couch.position.set(-2.55, 0, 1.25);
+  couch.rotation.y = 1.15;
+  return couch;
+}
+
 function buildRoom() {
   room = new THREE.Group();
   const lambert = (opts) => new THREE.MeshLambertMaterial(opts);
@@ -649,45 +718,9 @@ function buildRoom() {
   lamp.position.set(2.3, 0.75, -1.62);
   room.add(lamp);
 
-  // puffy 70s/80s couch in the left foreground: rolled arms, fat cushions, low base
-  const frameFabric = lambert({ color: '#2b4639' });
-  const cushionFabric = lambert({ color: '#365b4a' });
-  const rounded = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
-  const couch = new THREE.Group();
-  const couchBase = rounded(2.2, 0.2, 0.86, 0.08, frameFabric);
-  couchBase.position.y = 0.16;
-  const backFrame = rounded(2.06, 0.5, 0.2, 0.09, frameFabric);
-  backFrame.position.set(0, 0.5, -0.33);
-  couch.add(couchBase, backFrame);
-  for (const side of [-1, 1]) {
-    const arm = rounded(0.28, 0.46, 0.86, 0.12, frameFabric);
-    arm.position.set(side * 0.97, 0.3, 0);
-    const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.86, 12), frameFabric);
-    roll.rotation.x = Math.PI / 2;
-    roll.position.set(side * 0.99, 0.55, 0);
-    couch.add(arm, roll);
-  }
-  for (const x of [-0.56, 0, 0.56]) {
-    const seat = rounded(0.58, 0.2, 0.7, 0.09, cushionFabric);
-    seat.position.set(x, 0.35, 0.06);
-    const back = rounded(0.58, 0.46, 0.2, 0.1, cushionFabric);
-    back.position.set(x, 0.66, -0.2);
-    back.rotation.x = -0.14;
-    couch.add(seat, back);
-  }
-  const legMat = lambert({ color: '#2a1a10' });
-  for (const [x, z] of [[-1, -0.36], [1, -0.36], [-1, 0.36], [1, 0.36]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.07, 8), legMat);
-    leg.position.set(x, 0.035, z);
-    couch.add(leg);
-  }
-  const pillow = rounded(0.42, 0.36, 0.14, 0.07, lambert({ color: '#e8a33d' }));
-  pillow.position.set(0.56, 0.62, -0.06);
-  pillow.rotation.set(-0.25, 0, 0.18);
-  couch.add(pillow);
-  couch.position.set(-2.55, 0, 1.25);
-  couch.rotation.y = 1.15;
-  room.add(couch);
+  room.add(buildCouch(
+    lambert({ color: '#2b4639' }), lambert({ color: '#365b4a' }), lambert({ color: '#e8a33d' }),
+  ));
 
   // crate with a stack of records
   const crate = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.45), lambert({ color: '#8a6a3f' }));
@@ -881,11 +914,12 @@ async function loadModel(model) {
         o.material.roughness = Math.max(o.material.roughness, 0.7);
       }
       if (o.material.transparent) {
-        // hair cards: hard cut-out edges suit the retro look and avoid sorting issues
+        // Keep cutouts depth-writing so overlapping hair cards sort correctly.
         o.material.transparent = false;
         o.material.alphaTest = 0.5;
         o.material.depthWrite = true;
       }
+      if (useAlphaCoverage && o.material.alphaTest > 0) o.material.alphaToCoverage = true;
     });
 
     const rest = restPose(root);
@@ -1137,11 +1171,12 @@ function resize() {
   } else {
     frame.x = 0;
     frame.y = 1.0;
-    frame.dist = Math.max(3.75, 3.2 / camera.aspect);
+    frame.dist = Math.max(afterHours ? 4.15 : 3.75, 3.2 / camera.aspect);
     camera.setViewOffset(w, h, -w * 0.2, 0, w, h);
   }
   camera.updateProjectionMatrix();
   placePoster();
+  placeAfterHours?.(camera.aspect);
 }
 addEventListener('resize', resize);
 
@@ -1254,13 +1289,25 @@ function tick(now) {
 // Start
 // ---------------------------------------------------------------------------
 async function start() {
+  if (afterHours) mountPlayerRail();
   resize();
   renderMenu();
   await document.fonts.load('800 100px Benzin').catch(() => {});
   await document.fonts.load('600 100px Inter').catch(() => {});
   drawPrint(HOODIES[state.hoodie]);
-  buildRoom();
   try {
+    if (afterHours) {
+      const { buildAfterHours } = await import('./after-hours.js?v=4');
+      const set = buildAfterHours({ canvasTexture, seeded, neonLight, lampLight });
+      room = set.room;
+      placeAfterHours = set.layout;
+      placeAfterHours(camera.aspect);
+      scene.add(room);
+      scene.background.set('#1a2c30');
+      scene.fog.color.copy(scene.background);
+    } else {
+      buildRoom();
+    }
     await loadModel(MODELS[state.model]);
   } catch (err) {
     console.error(err);

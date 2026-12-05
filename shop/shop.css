@@ -532,3 +532,19 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   .model-box.is-active .arrow,
   .cards-box.is-active .card.is-on { animation: none; }
 }
+
+.room-link {
+  margin-left: auto;
+  margin-right: clamp(.8rem, 3vw, 2.4rem);
+  padding: .5em .8em;
+  background: #10191c;
+  border: 1px solid #637572;
+  color: #eee8d7;
+  font: var(--menu);
+  font-size: .9rem;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.room-link:hover, .room-link:focus-visible { color: #c5f04a; border-color: currentColor; }
+.enter-original, [data-room="after-hours"] .enter-after-hours { display: none; }
+[data-room="after-hours"] .enter-original { display: inline-block; }
