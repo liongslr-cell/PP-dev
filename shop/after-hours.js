@@ -42,7 +42,7 @@ function speaker(parent, fabric) {
     cab.position.set(offset, bottom, 0);
     mesh(cab, new RoundedBoxGeometry(width, height, .43, 1, .014), shell, 0, height / 2, 0);
     box(cab, lip, 0, height / 2, .218, width - .032, height - .036, .015);
-    for (const [cy, radius] of [[height * .38, width * .35], [height * .79, width * .145]]) {
+    for (const [cy, radius] of [[height * .35, width * .36], [height * .82, width * .145]]) {
       const rim = new THREE.TorusGeometry(radius, .012, 6, 32);
       mesh(cab, rim, steel, 0, cy, .242);
       // A recessed paper cone and rubber surround cast distinct rings even at game resolution.

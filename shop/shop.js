@@ -4,52 +4,53 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // ---------------------------------------------------------------------------
-// Catalogue (placeholder designs and prices)
+// Catalogue: the three final tee designs (prices are placeholders)
 // ---------------------------------------------------------------------------
+// HOODIES keeps its old name; the items are tees now. `design` is a cut-out PNG
+// printed on the chest of the card drawing and of the 3D model.
 const HOODIES = [
   {
-    id: 'pit-black', name: 'Pit Hoodie', colour: 'Black', price: 60,
-    blurb: 'Heavyweight black hoodie. Small chest mark, big PANTHA PIT across the back.',
-    body: '#141418', ink: '#f4f1eb', accent: '#f5a2dd', badge: 'Best seller',
+    id: 'panthapit', name: 'PanthaPit Tee', colour: 'Black', price: 35,
+    blurb: 'Black tee with the red and white PanthaPit logo on the chest.',
+    body: '#141418', design: './assets/designs/panthapit.png?v=1', printW: 0.24,
   },
   {
-    id: 'night-pink', name: 'Night Hoodie', colour: 'Pink', price: 60,
-    blurb: 'Pink as the lineup. Black print front and back.',
-    body: '#e89acb', ink: '#0c0d12', accent: '#0c0d12', badge: 'New',
+    id: 'dg', name: 'D&G Tee', colour: 'White', price: 35,
+    blurb: 'White tee with the red D&G print, outlined in black.',
+    body: '#ebe8e1', design: './assets/designs/dg.png?v=1', printW: 0.27,
   },
   {
-    id: 'bone', name: 'Bone Hoodie', colour: 'Bone', price: 60,
-    blurb: 'Off-white, washed. Deep red print, Barcelona on the back.',
-    body: '#e6e0d3', ink: '#7b1b24', accent: '#0c0d12',
-  },
-  {
-    id: 'tunnel', name: 'Tunnel Hoodie', colour: 'Oxblood', price: 65,
-    blurb: 'Oxblood red with a cream tunnel print down the back.',
-    body: '#5c1520', ink: '#f4f1eb', accent: '#f5a2dd', badge: 'Limited',
+    id: 'peak', name: 'Peak Tee', colour: 'Black', price: 35,
+    blurb: 'Black tee with the Panthapit mountain under a ring of stars.',
+    body: '#141418', design: './assets/designs/peak.png?v=1', printW: 0.25,
   },
 ];
+for (const h of HOODIES) {
+  h.img = new Image();
+  h.img.src = h.design;
+  h.img.decode().then(() => {
+    h.thumb = null; // redraw the card with its print
+    renderCards();
+    if (HOODIES[state.hoodie] === h) drawPrint(h);
+  }, () => {});
+}
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const VIEWS = ['Front', 'Back'];
 
 // The Mixamo models. `print` says where the chest and back sit on each one's
 // texture (glTF UV, top-left origin), measured in Blender by ray-casting the rest
-// pose; mToUv converts body metres to UV. Ch28's hoodie is its own mesh; Ch06's
-// is part of the body, so it needs a mask texture.
+// pose; mToUv converts body metres to UV. Each hoodie is its own mesh. A model whose hoodie
+// is part of the body would also need a mask texture (mask: './assets/...png').
 const MODELS = [
   {
-    id: 'ch28', name: '1', file: './assets/character-ch28.glb?v=1',
+    id: 'ch28', name: 'Him', file: './assets/character-ch28.glb?v=1',
     isHoodie: (o) => o.name === 'Ch28_Hoody',
     print: { front: { u: 0.74, v: 0.78 }, back: { u: 0.14, v: 0.785 }, mToUv: 0.55 },
   },
   {
-    id: 'ch06', name: '2', file: './assets/character-ch06.glb?v=1', mask: './assets/hoodie-mask-ch06.png?v=1',
-    isHoodie: (o) => o.material.name === 'Ch06_body',
-    print: { front: { u: 0.161, v: 0.765 }, back: { u: 0.434, v: 0.762 }, mToUv: 0.48 },
-  },
-  {
     // Ch02 ships with her own idle; her sweatshirt is split from the shorts into its own mesh.
     // She is slimmer, so mToUv is set below her true 0.51 to shrink the prints to her back
-    id: 'ch02', name: '3', file: './assets/character-ch02.glb?v=1',
+    id: 'ch02', name: 'Her', file: './assets/character-ch02.glb?v=1',
     isHoodie: (o) => o.name === 'Ch02_Sweatshirt',
     print: { front: { u: 0.159, v: 0.835 }, back: { u: 0.722, v: 0.845 }, mToUv: 0.42 },
   },
@@ -64,7 +65,7 @@ const state = {
   size: 2,
   view: 0,
   row: 0,
-  bag: JSON.parse(localStorage.getItem('pantha-bag') || '[]'),
+  bag: JSON.parse(localStorage.getItem('pantha-bag') || '[]').filter((e) => HOODIES.some((h) => h.id === e.id)),
   bagOpen: false,
   bagRow: 0,
 };
@@ -103,7 +104,7 @@ const sfx = {
 // Menu
 // ---------------------------------------------------------------------------
 const rows = [
-  { id: 'hoodie', label: 'Hoodie', get: () => `${HOODIES[state.hoodie].colour}`, step: (d) => setHoodie(state.hoodie + d) },
+  { id: 'hoodie', label: 'Tee', get: () => `${HOODIES[state.hoodie].colour}`, step: (d) => setHoodie(state.hoodie + d) },
   { id: 'size', label: 'Size', get: () => SIZES[state.size], step: (d) => { state.size = wrap(state.size + d, SIZES.length); } },
   { id: 'view', label: 'View', get: () => VIEWS[state.view], step: (d) => { state.view = wrap(state.view + d, 2); turnTo(state.view); } },
   { id: 'add', label: 'Add to bag', action: addToBag },
@@ -161,25 +162,19 @@ function renderMenu() {
 const addBtn = $('add-btn');
 const bagBtn = $('bag-btn');
 const modelBox = $('model-box');
-// The After Hours HUD docks the existing model controls beside the wardrobe.
+// The After Hours HUD docks the Him / Her switch on top of the wardrobe.
 function mountPlayerRail() {
   const panel = $('panel');
   const dock = document.createElement('div');
   dock.className = 'wardrobe-dock';
   panel.before(dock);
   dock.append(modelBox, panel);
-  modelBox.setAttribute('aria-label', 'Select player');
-  modelBox.querySelector('.model-label').firstChild.textContent = 'Select player';
-  const position = document.createElement('span');
-  position.className = 'player-position';
-  position.append($('model-name'), ' / ' + String(MODELS.length).padStart(2, '0'));
-  modelBox.append(position);
 }
 
 function renderButtons() {
   addBtn.classList.toggle('is-active', rows[state.row].id === 'add');
   modelBox.classList.toggle('is-active', rows[state.row].id === 'model');
-  $('model-name').textContent = afterHours ? String(state.model + 1).padStart(2, '0') : MODELS[state.model].name;
+  for (const pick of modelBox.querySelectorAll('[data-pick]')) pick.setAttribute('aria-pressed', Number(pick.dataset.pick) === state.model);
   bagBtn.classList.toggle('is-active', rows[state.row].id === 'bag');
   $('bag-count').textContent = state.bag.length;
   bagBtn.classList.toggle('has-items', state.bag.length > 0);
@@ -192,7 +187,9 @@ for (const [el, id] of [[addBtn, 'add'], [bagBtn, 'bag'], [modelBox, 'model']]) 
   });
   el.addEventListener('click', (e) => {
     state.row = index;
-    if (rows[index].action) rows[index].action();
+    const pick = e.target.closest('[data-pick]');
+    if (pick) { if (Number(pick.dataset.pick) !== state.model) { sfx.change(); setModel(Number(pick.dataset.pick)); } else renderMenu(); }
+    else if (rows[index].action) rows[index].action();
     else change(Number(e.target.closest('[data-dir]')?.dataset.dir ?? 1));
   });
 }
@@ -227,17 +224,11 @@ function renderCards() {
     card.setAttribute('role', 'option');
     card.setAttribute('aria-selected', i === state.hoodie);
     card.setAttribute('aria-label', `${h.name}, ${h.colour}, €${h.price}`);
-    const thumb = MODELS[state.model].thumbs?.[i];
-    if (thumb) {
-      const img = document.createElement('img');
-      img.src = thumb;
-      img.alt = '';
-      img.draggable = false;
-      card.append(img);
-    } else {
-      card.style.setProperty('--swatch', h.body);
-      card.classList.add('is-loading');
-    }
+    const img = document.createElement('img');
+    img.src = shirtThumb(h);
+    img.alt = '';
+    img.draggable = false;
+    card.append(img);
     const tag = document.createElement('span');
     tag.className = 'tag';
     tag.textContent = `€${h.price}`;
@@ -463,16 +454,18 @@ scene.environmentIntensity = 0.35;
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
 
 // flat, bright game lighting: lots of ambient, one warm key, coloured accents
-scene.add(new THREE.AmbientLight('#e9dccf', 1.1));
+const studioLights = new THREE.Group();
+scene.add(studioLights);
+studioLights.add(new THREE.AmbientLight('#e9dccf', 1.1));
 const key = new THREE.DirectionalLight('#fff1e0', 1.9);
 key.position.set(2.2, 3.5, 4);
-scene.add(key);
+studioLights.add(key);
 const neonLight = new THREE.PointLight('#a50f18', 3.5, 4, 1.6);
 neonLight.position.set(-0.1, 2.15, -1.8);
-scene.add(neonLight);
+studioLights.add(neonLight);
 const lampLight = new THREE.PointLight('#6ef0ff', 3, 3.2, 1.5);
 lampLight.position.set(2.15, 1.25, -1.55);
-scene.add(lampLight);
+studioLights.add(lampLight);
 
 const turntable = new THREE.Group();
 scene.add(turntable);
@@ -501,7 +494,8 @@ function seeded(seed) {
 
 let room;
 let mainPoster, neonSign;
-let placeAfterHours;
+let bakedNeon;
+let bakedNeonIntensity = 0;
 // The phone view is narrow, so the back-wall poster and neon sign shift left
 // to stay on screen beside his head.
 function placePoster() {
@@ -756,7 +750,7 @@ blob.position.y = 0.008;
 scene.add(blob);
 
 // ---------------------------------------------------------------------------
-// Hoodie print texture, drawn in the character's UV space
+// Chest print texture, drawn in the character's UV space
 // ---------------------------------------------------------------------------
 const PRINT_SIZE = 2048;
 const printCanvas = document.createElement('canvas');
@@ -766,65 +760,17 @@ printTexture.flipY = false;
 printTexture.colorSpace = THREE.SRGBColorSpace;
 printTexture.anisotropy = 4;
 
-function drawText(ctx, text, cx, cy, widthUV, font, color, { scaleY = 0.88, track = -0.04 } = {}) {
-  ctx.save();
-  ctx.font = font;
-  ctx.letterSpacing = `${track}em`;
-  const w = ctx.measureText(text).width;
-  const target = widthUV * PRINT_SIZE;
-  const s = target / w;
-  ctx.translate(cx * PRINT_SIZE, cy * PRINT_SIZE);
-  ctx.scale(s, s * scaleY);
-  ctx.fillStyle = color;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 0, 0);
-  ctx.restore();
-}
-
 function drawPrint(h) {
   const ctx = printCanvas.getContext('2d');
   ctx.clearRect(0, 0, PRINT_SIZE, PRINT_SIZE);
-  const { front: f, back: b, mToUv } = MODELS[state.model].print;
-  const display = '800 100px Benzin';
-  const small = '600 100px Inter';
+  const { front: f, mToUv } = MODELS[state.model].print;
   const m = (metres) => metres * mToUv; // body metres -> UV
 
-  switch (h.id) {
-    case 'pit-black':
-      drawText(ctx, 'PANTHA', f.u + m(0.06), f.v, m(0.1), display, h.ink);
-      drawText(ctx, 'PANTHA', b.u, b.v - m(0.06), m(0.3), display, h.ink);
-      drawText(ctx, 'PIT', b.u, b.v + m(0.045), m(0.3), display, h.accent);
-      drawText(ctx, 'BARCELONA · NIGHTS', b.u, b.v + m(0.13), m(0.2), small, h.ink, { scaleY: 1, track: 0.2 });
-      break;
-    case 'night-pink':
-      drawText(ctx, 'PANTHA', f.u, f.v + m(0.02), m(0.26), display, h.ink);
-      drawText(ctx, 'DRINKS & GAMES', f.u, f.v + m(0.1), m(0.18), small, h.ink, { scaleY: 1, track: 0.18 });
-      drawText(ctx, 'PANTHA', b.u, b.v - m(0.1), m(0.3), display, h.ink);
-      drawText(ctx, 'PANTHA', b.u, b.v, m(0.3), display, h.ink);
-      drawText(ctx, 'PANTHA', b.u, b.v + m(0.1), m(0.3), display, h.ink);
-      break;
-    case 'bone':
-      drawText(ctx, 'P', f.u + m(0.07), f.v - m(0.02), m(0.045), display, h.ink, { scaleY: 1 });
-      drawText(ctx, 'PANTHA', b.u, b.v - m(0.08), m(0.28), display, h.ink);
-      drawText(ctx, 'BARCELONA', b.u, b.v + m(0.02), m(0.28), display, h.accent);
-      drawText(ctx, 'EST. 2025', b.u, b.v + m(0.11), m(0.12), small, h.ink, { scaleY: 1, track: 0.25 });
-      break;
-    case 'tunnel': {
-      drawText(ctx, 'PANTHA', f.u + m(0.06), f.v, m(0.1), display, h.ink);
-      // a "tunnel" of wordmarks shrinking down the back
-      let y = b.v - m(0.13);
-      for (let i = 0; i < 6; i++) {
-        const w = 0.3 * Math.pow(0.8, i);
-        const lineHeight = (w / 4.6) * 0.88; // Benzin "PANTHA" is ~4.6x wider than tall
-        y += lineHeight * 0.5;
-        ctx.globalAlpha = 1 - i * 0.14;
-        drawText(ctx, 'PANTHA', b.u, y, m(w), display, i === 0 ? h.accent : h.ink);
-        y += lineHeight * 0.5 + m(0.012);
-      }
-      ctx.globalAlpha = 1;
-      break;
-    }
+  if (h.img?.naturalWidth) {
+    // centred high on the chest, just under the collar
+    const w = m(h.printW * 0.8) * PRINT_SIZE;
+    const ht = w * h.img.naturalHeight / h.img.naturalWidth;
+    ctx.drawImage(h.img, f.u * PRINT_SIZE - w / 2, (f.v - m(0.01)) * PRINT_SIZE - ht / 2, w, ht);
   }
   printTexture.needsUpdate = true;
 }
@@ -839,7 +785,6 @@ const hoodieUniforms = {
   hoodieMask: { value: fullMask },
   hoodiePrint: { value: printTexture },
   hoodieColor: { value: new THREE.Color(HOODIES[0].body) },
-  hoodieOnly: { value: 0 },
 };
 const targetColor = new THREE.Color(HOODIES[0].body);
 
@@ -852,8 +797,7 @@ function patchHoodieMaterial(material) {
       .replace('#include <common>', `#include <common>
         uniform sampler2D hoodieMask;
         uniform sampler2D hoodiePrint;
-        uniform vec3 hoodieColor;
-        uniform float hoodieOnly;`)
+        uniform vec3 hoodieColor;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           float mask = texture2D(hoodieMask, vMapUv).r;
@@ -865,7 +809,6 @@ function patchHoodieMaterial(material) {
           vec4 print = texture2D(hoodiePrint, vMapUv);
           fabric = mix(fabric, print.rgb * mix(1.0, detail, 0.5), print.a);
           diffuseColor.rgb = mix(diffuseColor.rgb, fabric, mask);
-          if (hoodieOnly > 0.5 && mask < 0.5) discard; // product shots: hoodie only
         }`);
   };
   material.customProgramCacheKey = () => 'hoodie';
@@ -902,6 +845,7 @@ async function loadModel(model) {
     }
     model.maskTexture = mask ?? fullMask;
     const root = gltf.scene;
+    const hairEdges = [];
     root.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
@@ -914,13 +858,26 @@ async function loadModel(model) {
         o.material.roughness = Math.max(o.material.roughness, 0.7);
       }
       if (o.material.transparent) {
-        // Keep cutouts depth-writing so overlapping hair cards sort correctly.
+        // Hair is drawn in two passes. The solid strands are a depth-writing cutout, so
+        // overlapping hair cards sort correctly; a second, blended pass over them draws the
+        // soft alpha (the faded hairline, wispy edges) that a hard cutoff turns into spikes.
+        const soft = o.material.clone();
+        soft.alphaTest = 0;
+        soft.depthWrite = false;
         o.material.transparent = false;
         o.material.alphaTest = 0.5;
         o.material.depthWrite = true;
+        hairEdges.push([o, soft]);
       }
       if (useAlphaCoverage && o.material.alphaTest > 0) o.material.alphaToCoverage = true;
     });
+    for (const [hair, soft] of hairEdges) {
+      const edge = hair.clone(); // a skinned clone shares the skeleton, so it follows the head
+      edge.material = soft;
+      edge.castShadow = false;
+      edge.renderOrder = 1;
+      hair.parent.add(edge);
+    }
 
     const rest = restPose(root);
     // a model's own idle if it has one, else the first model's
@@ -1071,7 +1028,6 @@ function showModel(model) {
   for (const m of MODELS) if (m.root) m.root.visible = m === model;
   character = model.root;
   hoodieUniforms.hoodieMask.value = model.maskTexture;
-  if (!model.thumbs) renderThumbnails(model);
   drawPrint(HOODIES[state.hoodie]);
 }
 
@@ -1151,7 +1107,7 @@ canvas.addEventListener('pointercancel', endDrag);
 // ---------------------------------------------------------------------------
 // Layout: character sits right of the menu on desktop, above it on phones
 // ---------------------------------------------------------------------------
-const frame = { x: 0, y: 0.95, dist: 5.4 };
+const frame = { x: 0, y: 0.95, dist: 5.4, cameraX: 0 };
 function resize() {
   const w = innerWidth;
   const h = innerHeight;
@@ -1159,6 +1115,8 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const phone = w <= 760;
+  // Look slightly across the rug on tall screens to keep the fixed wall sign in frame.
+  frame.cameraX = phone && afterHours ? -0.8 * THREE.MathUtils.clamp((0.85 - camera.aspect) / 0.4, 0, 1) : 0;
   if (phone) {
     frame.x = 0;
     // same composition as desktop: full body on the right, small panel on the left
@@ -1176,65 +1134,114 @@ function resize() {
   }
   camera.updateProjectionMatrix();
   placePoster();
-  placeAfterHours?.(camera.aspect);
 }
 addEventListener('resize', resize);
 
 // ---------------------------------------------------------------------------
-// Card thumbnails: render each hoodie on its own, like a ghost-mannequin shot
+// Card thumbnails: a tee drawn flat-on like a ghost-mannequin shot, small and
+// pixelly to match the game look (shown with image-rendering: pixelated).
+// Drawn on a 240 x 300 layout, output at TEE_W x TEE_H.
 // ---------------------------------------------------------------------------
-function renderThumbnails(model) {
-  const W = 240;
-  const H = 300;
-  const cam = new THREE.PerspectiveCamera(22, W / H, 0.1, 20);
-  cam.position.set(0, 1.24, 2.9);
-  cam.lookAt(0, 1.17, 0);
-
-  const hidden = [];
-  character.traverse((o) => {
-    if (o.isMesh && !o.userData.hoodie && o.visible) { o.visible = false; hidden.push(o); }
+const SHIRT = new Path2D('M96 50 Q120 44 144 50 L180 60 Q200 70 218 98 L196 128 Q186 122 178 118 L181 252 Q120 259 59 252 L62 118 Q54 122 44 128 L22 98 Q40 70 60 60 Z');
+const TEE_W = 136;
+const TEE_H = 170;
+function shirtThumb(h) {
+  if (h.thumb) return h.thumb;
+  const c = document.createElement('canvas');
+  c.width = TEE_W;
+  c.height = TEE_H;
+  const ctx = c.getContext('2d');
+  const k = TEE_W / 240;
+  ctx.scale(k, k);
+  const dark = new THREE.Color(h.body).getHSL({}).l < 0.2;
+  // fabric
+  ctx.fillStyle = dark ? '#1a1a1f' : h.body;
+  ctx.fill(SHIRT);
+  ctx.save();
+  ctx.clip(SHIRT);
+  const blurred = (px, draw) => { ctx.save(); ctx.filter = `blur(${px * k}px)`; draw(); ctx.restore(); };
+  // light from the upper left: sides and underarms fall off into shadow
+  let g = ctx.createLinearGradient(30, 0, 210, 0);
+  g.addColorStop(0, 'rgba(0,0,0,.42)');
+  g.addColorStop(0.3, 'rgba(255,255,255,.07)');
+  g.addColorStop(0.55, 'rgba(255,255,255,.03)');
+  g.addColorStop(1, 'rgba(0,0,0,.5)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 240, 300);
+  g = ctx.createLinearGradient(0, 50, 0, 260);
+  g.addColorStop(0, 'rgba(255,255,255,.1)');
+  g.addColorStop(0.5, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,.3)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 240, 300);
+  // folds: sleeve creases, a drape across the waist, hem and cuffs
+  blurred(5, () => {
+    ctx.strokeStyle = 'rgba(0,0,0,.4)';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(62, 112); ctx.quadraticCurveTo(70, 170, 66, 236);
+    ctx.moveTo(178, 112); ctx.quadraticCurveTo(170, 170, 175, 236);
+    ctx.moveTo(48, 104); ctx.lineTo(64, 96);
+    ctx.moveTo(192, 104); ctx.lineTo(176, 96);
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath();
+    ctx.moveTo(80, 196); ctx.quadraticCurveTo(120, 214, 164, 190);
+    ctx.moveTo(92, 226); ctx.quadraticCurveTo(130, 236, 170, 222);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.1)';
+    ctx.beginPath();
+    ctx.moveTo(84, 186); ctx.quadraticCurveTo(122, 202, 160, 182);
+    ctx.stroke();
   });
-  const saved = {
-    background: scene.background, fog: scene.fog, neon: neonLight.intensity, lamp: lampLight.intensity,
-    room: room.visible, blob: blob.visible,
-  };
-  scene.background = null;
-  scene.fog = null;
-  neonLight.intensity = 0;
-  lampLight.intensity = 0;
-  room.visible = false;
-  blob.visible = false;
-  hoodieUniforms.hoodieOnly.value = 1;
-  renderer.setPixelRatio(1);
-  renderer.setSize(W, H, false);
-  renderer.setClearColor(0x000000, 0);
-
-  const out = document.createElement('canvas');
-  out.width = W;
-  out.height = H;
-  const ctx = out.getContext('2d');
-  model.thumbs = [];
-  for (const h of HOODIES) {
-    hoodieUniforms.hoodieColor.value.set(h.body);
-    drawPrint(h);
-    renderer.render(scene, cam);
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(renderer.domElement, 0, 0);
-    model.thumbs.push(out.toDataURL('image/png'));
+  ctx.strokeStyle = 'rgba(0,0,0,.28)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(60, 242); ctx.quadraticCurveTo(120, 250, 181, 242);
+  ctx.moveTo(26, 104); ctx.lineTo(200, 104);
+  ctx.stroke();
+  ctx.restore();
+  // inside of the back neck, then the rib collar
+  ctx.fillStyle = 'rgba(0,0,0,.6)';
+  ctx.beginPath();
+  ctx.moveTo(96, 50); ctx.quadraticCurveTo(120, 44, 144, 50); ctx.quadraticCurveTo(120, 74, 96, 50);
+  ctx.fill();
+  ctx.lineCap = 'round';
+  for (const [colour, width] of [[dark ? '#1a1a1f' : h.body, 8], ['rgba(0,0,0,.22)', 8], ['rgba(255,255,255,.12)', 2]]) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(96, 50); ctx.quadraticCurveTo(120, 80, 144, 50);
+    ctx.stroke();
   }
-
-  hidden.forEach((o) => { o.visible = true; });
-  scene.background = saved.background;
-  scene.fog = saved.fog;
-  neonLight.intensity = saved.neon;
-  lampLight.intensity = saved.lamp;
-  room.visible = saved.room;
-  blob.visible = saved.blob;
-  hoodieUniforms.hoodieOnly.value = 0;
-  const current = HOODIES[state.hoodie];
-  hoodieUniforms.hoodieColor.value.set(current.body);
-  drawPrint(current);
-  resize();
+  // knit: a fine weave plus grain, only on the cloth
+  const px = ctx.getImageData(0, 0, TEE_W, TEE_H);
+  const d = px.data;
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+  for (let y = 0; y < TEE_H; y++) {
+    for (let x = 0; x < TEE_W; x++) {
+      const i = (y * TEE_W + x) * 4;
+      if (d[i + 3] < 8) continue;
+      const n = ((x + (y >> 1)) % 2 ? 5 : -5) + rand() * 16;
+      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+    }
+  }
+  ctx.putImageData(px, 0, 0);
+  // chest print on top of the weave, so it stays crisp
+  if (h.img?.naturalWidth) {
+    const w = 240 * h.printW * 1.55;
+    const ht = w * h.img.naturalHeight / h.img.naturalWidth;
+    ctx.drawImage(h.img, 120 - w / 2, 112 - ht / 2, w, ht);
+  }
+  // rim light so the black tees separate from the dark card
+  ctx.strokeStyle = 'rgba(255,255,255,.14)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke(SHIRT);
+  const url = c.toDataURL('image/png');
+  if (h.img?.naturalWidth) h.thumb = url; // keep only the finished drawing
+  return url;
 }
 
 // ---------------------------------------------------------------------------
@@ -1272,13 +1279,15 @@ function tick(now) {
     active.mixer.update(dt);
     keepAboveFloor(active, dt);
   }
-  neonLight.intensity = 3.5 + (noise1(t * 3, 11) > 0.55 ? -1.6 : 0); // a little neon flicker
+  const flicker = noise1(t * 3, 11) > 0.55 ? 1.9 / 3.5 : 1;
+  neonLight.intensity = 3.5 * flicker;
+  if (bakedNeon) bakedNeon.intensity = bakedNeonIntensity * flicker;
 
   // zooming in also tilts the aim up toward the chest, where the print is
   zoom.value = THREE.MathUtils.damp(zoom.value, zoom.target, 8, dt);
   const closer = THREE.MathUtils.clamp((1 - zoom.value) / (1 - ZOOM_MIN), 0, 1);
   const aimY = frame.y + closer * 0.38;
-  camera.position.set(frame.x, aimY + 0.35 * zoom.value, frame.dist * zoom.value);
+  camera.position.set(frame.x + frame.cameraX * zoom.value, aimY + 0.35 * zoom.value, frame.dist * zoom.value);
   camera.lookAt(frame.x, aimY, 0);
 
   renderer.render(scene, camera);
@@ -1297,11 +1306,14 @@ async function start() {
   drawPrint(HOODIES[state.hoodie]);
   try {
     if (afterHours) {
-      const { buildAfterHours } = await import('./after-hours.js?v=4');
-      const set = buildAfterHours({ canvasTexture, seeded, neonLight, lampLight });
-      room = set.room;
-      placeAfterHours = set.layout;
-      placeAfterHours(camera.aspect);
+      const [{ scene: bakedRoom }, { lightPlayerInRoom }] = await Promise.all([
+        new GLTFLoader().loadAsync('./assets/after-hours/room.glb'),
+        import('./baked-room.js'),
+      ]);
+      room = bakedRoom;
+      bakedNeon = lightPlayerInRoom(room);
+      bakedNeonIntensity = bakedNeon?.intensity ?? 0;
+      studioLights.visible = false;
       scene.add(room);
       scene.background.set('#1a2c30');
       scene.fog.color.copy(scene.background);
@@ -1311,7 +1323,7 @@ async function start() {
     await loadModel(MODELS[state.model]);
   } catch (err) {
     console.error(err);
-    $('loading').querySelector('span').textContent = 'Could not load the character';
+    $('loading').querySelector('span').textContent = afterHours ? 'Could not load the shop scene' : 'Could not load the character';
     return;
   }
   showModel(MODELS[state.model]);

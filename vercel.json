@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/light-study", "destination": "/", "permanent": true },
+    { "source": "/light-study/", "destination": "/", "permanent": true }
+  ]
+}

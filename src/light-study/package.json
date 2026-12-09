@@ -1,0 +1,12 @@
+{
+  "name": "pantha-light-study",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "build": "node build.cjs" },
+  "dependencies": {
+    "three": "0.180.0",
+    "three-gpu-pathtracer": "0.0.24",
+    "three-mesh-bvh": "0.10.0"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

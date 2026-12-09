@@ -1,0 +1,63 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0d12" />
+    <title>Pantha</title>
+    <script>
+      document.documentElement.classList.add('scene-loading');
+      setTimeout(() => document.documentElement.classList.remove('scene-loading'), 5000);
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css?v=46" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="supply-banner" href="./shop/" aria-label="Check the supply">
+      <span class="supply-track" aria-hidden="true">
+        <span class="supply-run"><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span></span>
+        <span class="supply-run"><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span></span>
+      </span>
+    </a>
+    <main>
+      <section id="top" class="hero" aria-labelledby="title">
+        <div class="dive-stage">
+          <h1 id="title">Pantha</h1>
+          <canvas id="space" aria-hidden="true"></canvas>
+          <a class="light-study-link" href="/light-study/">Light study</a>
+        </div>
+      </section>
+      <section id="poster" aria-label="Event details">
+        <div class="event-layout">
+          <div class="event-artwork">
+            <img src="./drinks-and-games-nov-27.jpg" alt="Drinks &amp; Games poster for 27 November at NEVER" />
+            <img src="./lamsi-nov-27.jpg" alt="LAMSI DJ set poster for Drinks &amp; Games" />
+          </div>
+          <div class="event-details-slot">
+            <div class="event-details">
+              <p class="event-date">27 November</p>
+              <p class="event-venue">NEVER <span aria-hidden="true">/</span> Carrer de la Cera 17, Barcelona</p>
+              <p class="event-lineup">LAMSI DJ set</p>
+              <div class="event-actions">
+                <button class="ticket-button" type="button" disabled><span class="action-label">Buy tickets</span> <span aria-hidden="true">↗</span></button>
+                <a class="directions-button" href="https://www.google.com/maps/search/?api=1&amp;query=Carrer+de+la+Cera+17%2C+Barcelona"><span class="action-label">Get directions</span></a>
+              </div>
+              <p class="ticket-status">Ticket sales aren’t open yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./space.js?v=38" onerror="document.documentElement.classList.remove('scene-loading')"></script>
+  </body>
+</html>

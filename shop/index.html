@@ -9,14 +9,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./shop.css?v=28" />
+    <link rel="stylesheet" href="./shop.css?v=30" />
     <script>
-      if (new URLSearchParams(location.search).get('room') === 'after-hours') {
+      // After Hours is the default room; ?room=original opens the first shop.
+      if (new URLSearchParams(location.search).get('room') !== 'original') {
         document.documentElement.dataset.room = 'after-hours';
         document.title = 'After Hours · Pantha Supply';
         const sheet = document.createElement('link');
         sheet.rel = 'stylesheet';
-        sheet.href = './after-hours.css?v=4';
+        sheet.href = './after-hours.css?v=6';
         document.head.append(sheet);
       }
     </script>
@@ -35,12 +36,12 @@
 
     <header class="title-bar">
       <h1 class="title"><a href="../" aria-label="Pantha Supply, back to Pantha"><span>Pantha Supply</span></a></h1>
-      <a class="room-link enter-after-hours" href="?room=after-hours">After hours</a>
-      <a class="room-link enter-original" href="./">Original shop</a>
+      <a class="room-link enter-after-hours" href="./">After hours</a>
+      <a class="room-link enter-original" href="?room=original">Original shop</a>
     </header>
 
     <main class="panel" id="panel">
-      <div class="box cards-box" id="cards" role="listbox" aria-label="Hoodies"></div>
+      <div class="box cards-box" id="cards" role="listbox" aria-label="Tees"></div>
 
       <div class="box menu-box">
         <ul class="menu" id="menu" role="listbox" aria-label="Customise"></ul>
@@ -57,10 +58,10 @@
       </section>
     </main>
 
-    <div class="box model-box" id="model-box" role="group" aria-label="Model">
-      <button class="arrow" type="button" data-dir="-1" aria-label="Previous model">◂</button>
-      <span class="model-label">Model <b id="model-name">1</b></span>
-      <button class="arrow" type="button" data-dir="1" aria-label="Next model">▸</button>
+    <div class="box model-box" id="model-box" role="group" aria-label="Choose player">
+      <span class="model-label">Player</span>
+      <button class="pick" type="button" data-pick="0" aria-pressed="true">Him</button>
+      <button class="pick" type="button" data-pick="1" aria-pressed="false">Her</button>
     </div>
 
     <button class="box bag-btn" id="bag-btn" type="button" aria-label="Bag">
@@ -89,6 +90,6 @@
     <p class="toast" id="toast" role="status"></p>
     <div class="crt" aria-hidden="true"></div>
 
-    <script type="module" src="./shop.js?v=39"></script>
+    <script type="module" src="./shop.js?v=45"></script>
   </body>
 </html>

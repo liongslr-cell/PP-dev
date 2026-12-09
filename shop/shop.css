@@ -191,7 +191,23 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   cursor: pointer;
   z-index: 3;
 }
-.model-box b { font-weight: inherit; margin-left: .2em; }
+.model-box .model-label { margin-right: .35em; opacity: .7; }
+/* Him / Her: the chosen player is lit, the other dimmed */
+.model-box .pick {
+  height: 100%;
+  padding: 0 .55em;
+  border: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-shadow: inherit;
+  opacity: .5;
+  cursor: pointer;
+}
+.model-box .pick[aria-pressed="true"] { opacity: 1; color: var(--hot); border-color: currentColor; }
+.model-box .pick:hover { opacity: 1; }
 .model-box .arrow {
   display: grid;
   place-items: center;
@@ -225,7 +241,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 /* ---------- hoodie cards ---------- */
 .cards-box {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .5rem;
   padding: .6rem .55rem .55rem;
   transition: box-shadow .15s;
@@ -234,7 +250,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 /* dark slots, lit from behind so the black hoodie still reads */
 .card {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: .8;
   padding: 0;
   border: 2px solid #3b2b27;
   border-radius: 8px;
@@ -252,15 +268,8 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   width: 100%;
   height: 92%;
   object-fit: contain;
+  image-rendering: pixelated;
   pointer-events: none;
-}
-.card.is-loading::after {
-  content: "";
-  position: absolute;
-  inset: 22% 24%;
-  border-radius: 30% 30% 8% 8%;
-  background: var(--swatch);
-  opacity: .8;
 }
 .card:hover { filter: none; }
 .card.is-on {

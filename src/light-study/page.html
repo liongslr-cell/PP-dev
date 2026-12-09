@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141414"><title>Pantha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{background:#121212;color:#fafafa;font:16px Arial,Helvetica,sans-serif;color-scheme:dark}body{margin:0;height:600svh}
+main{position:sticky;top:0;width:100%;height:100svh;overflow:hidden;background:#131313}canvas,.poster,.veil{position:absolute;inset:0;width:100%;height:100%}.poster{object-fit:contain}@media(max-aspect-ratio:4/5){.poster{display:none}}#study{opacity:0;cursor:grab;touch-action:pan-y}#study.dragging{cursor:grabbing}
+.veil{background:#0c0d12;opacity:0;pointer-events:none}#tunnel{visibility:hidden;pointer-events:none}[data-stage=tunnel] #tunnel.ready{visibility:visible}
+[data-stage=tunnel] :is(#study,.poster){visibility:hidden}:is([data-stage=dive],[data-stage=tunnel]) #study{pointer-events:none}
+:is([data-stage=dive],[data-stage=tunnel]) :is(.lights,#status,.scrim){opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s .3s}[data-stage=tunnel] .scroll-cue,.lights-open .scroll-cue,.arrived #tickets{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+@font-face{font-family:Benzin;src:url("/Benzin-ExtraBold.ttf") format("truetype");font-weight:800;font-display:swap}
+.event{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;opacity:0;font-family:Inter,Arial,sans-serif;color:#f4f1eb}.event.is-arriving{visibility:visible}
+.event-layout{display:grid;justify-items:center;gap:clamp(.75rem,2.2svh,1.5rem);width:min(100%,56rem);padding:clamp(1rem,3svh,2rem) 1.25rem;text-align:center}
+.event-artwork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.45rem,1.5vw,.9rem);width:min(82vw,86svh,46rem)}.event-artwork img{display:block;width:100%;height:auto}
+.event-details{position:relative;z-index:1}.event-date,.ticket-status,.event-venue{color:#bab9c0}.event-date{margin:0 0 .45rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}.event-date span,.event-venue span{margin-inline:.35em}.event-venue{margin:.35rem 0 .25rem;line-height:1.65}.event-lineup{margin:.35rem 0;color:#f5a2dd}
+.event-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;margin-top:.8rem}.ticket-button,.directions-button{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;padding:0 .45rem;border:0;background:transparent;color:inherit;font:800 clamp(1.05rem,2.2vw,1.4rem)/1.2 Benzin,"Arial Black",sans-serif;text-decoration:none;white-space:nowrap}.ticket-button{color:#fff}.ticket-button:disabled{cursor:default}.directions-button{color:#a6a5ad}
+:is(.ticket-button,.directions-button):hover .action-label{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.23em}.ticket-status{margin:.75rem 0 0;font-size:.75rem}
+/* Bottom HUD: drag hint and the folded lighting controls on the left, Get tickets on the right. A soft scrim keeps it legible over the white floor. */
+.scrim{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(#0000,#0000008c);pointer-events:none;transition:opacity .3s}
+.hud{position:absolute;inset:auto max(18px,3vw) max(16px,3vh);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;pointer-events:none;font:500 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.05em;color:#ffffffbf;text-shadow:0 1px 3px #000c}
+.cue,#tickets{transition:opacity .3s}
+/* Scroll cue: centred above the HUD, the arrow bobbing underneath. */
+.scroll-cue{position:absolute;left:50%;bottom:max(86px,13svh);transform:translateX(-50%);display:grid;justify-items:center;gap:4px;margin:0;pointer-events:none;font:500 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000c}
+.scroll-cue i{font-style:normal;font-size:13px;animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(4px)}}
+#tickets{pointer-events:auto;padding:4px 0;border:0;background:none;color:#fff;font:800 13px/1 Benzin,"Arial Black",sans-serif;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 1px 4px #000c;cursor:pointer}#tickets:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}#tickets:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lights{display:grid;justify-items:start;gap:8px;width:190px;pointer-events:auto;transition:opacity .3s}.panel{display:grid;gap:4px;width:100%}.panel[hidden]{display:none}
+#lightsToggle{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #ffffff59;border-radius:20px;background:#0c0d1299;color:#fff;font:inherit;letter-spacing:inherit;text-shadow:none;cursor:pointer;backdrop-filter:blur(6px)}#lightsToggle:hover{background:#0c0d12d9}#lightsToggle:focus-visible{outline:2px solid #fff;outline-offset:2px}#lightsToggle i{font-style:normal;transition:transform .2s}#lightsToggle[aria-expanded=true] i{transform:rotate(180deg)}fieldset{display:grid;gap:3px;margin:0;padding:0;border:0;min-width:0}fieldset:disabled{opacity:.4}
+.row{display:grid;grid-template-columns:2.6em 1fr 3.4em;align-items:center;gap:8px}
+/* Light colour: a row of preset swatches per light; club palette: red, sodium, neon pink and UV on the key against cyan, blue, teal and red on the fill. */
+.swatches{display:flex;gap:7px;margin:0 0 4px calc(2.6em + 8px)}.swatches label{position:relative;display:block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 1px 3px #0009,inset 0 0 0 1px #0003;cursor:pointer}.swatches input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}.swatches label:has(:checked){outline:1.5px solid #fff;outline-offset:2px}.swatches label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:22px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:#ffffff59}input[type=range]::-moz-range-track{height:2px;border-radius:1px;background:#ffffff59}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-4px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0009}input[type=range]::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#fff}
+input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid #fff;outline-offset:2px}input[type=range]:focus-visible::-moz-range-thumb{outline:2px solid #fff;outline-offset:2px}
+/* Sample counter, top right under the shop banner. */
+#status{position:absolute;top:calc(var(--banner) + 16px);right:max(18px,3vw);margin:0;pointer-events:none;white-space:nowrap;font:500 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.05em;font-variant-numeric:tabular-nums;color:#ffffffbf;text-shadow:0 1px 3px #000c;transition:opacity .3s}
+#reset{justify-self:end;padding:3px 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-shadow:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}#reset:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:420px){.scroll-cue{bottom:max(124px,15svh)}.hud{inset-inline:14px;gap:12px}.lights{width:min(170px,48vw)}.row{grid-template-columns:2.4em 1fr 3.2em;gap:6px}.swatches{margin-left:calc(2.4em + 6px)}}
+@media(prefers-reduced-motion:reduce){.scroll-cue i{animation:none}}
+/* Shop banner along the top. */
+:root{--banner:calc(3.6rem + env(safe-area-inset-top))}
+.supply-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; overflow: hidden; min-height: 3.6rem; padding-top: env(safe-area-inset-top); background: #fff; color: #000; font: 800 clamp(1.15rem, 3.4vw, 2rem)/1 Benzin, "Arial Black", sans-serif; letter-spacing: -.03em; text-transform: uppercase; text-decoration: none; white-space: nowrap; } .supply-banner:focus-visible { outline: none; } /* hover: strobe black/white and pump the words */ .supply-banner:hover, .supply-banner:focus-visible { animation: supply-strobe .16s steps(1, end) infinite; } .supply-banner:hover .supply-run > span, .supply-banner:focus-visible .supply-run > span { animation: supply-pump .22s ease-in-out infinite alternate; } /* two identical runs side by side; sliding the track by half loops seamlessly */ .supply-track { display: flex; width: max-content; animation: supply-scroll 18s linear infinite; } .supply-run { display: flex; } /* Benzin's line box reserves descender room caps never use, so caps sit ~0.17em high */ .supply-run > span { display: inline-block; position: relative; top: .17em; padding-right: 1.6em; } .supply-banner:hover .supply-track { animation-duration: 9s; } @keyframes supply-scroll { to { transform: translateX(-50%); } } @keyframes supply-strobe { 0% { background: #000; color: #fff; } 50% { background: #fff; color: #000; } } @keyframes supply-pump { from { transform: scale(.95); } to { transform: scale(1.05); } }
+@media(prefers-reduced-motion:reduce){.supply-track,.supply-banner:hover,.supply-banner:focus-visible,.supply-banner:hover .supply-run>span,.supply-banner:focus-visible .supply-run>span{animation:none}.supply-banner:hover,.supply-banner:focus-visible{background:#000;color:#fff}}
+</style></head>
+<body><a class="supply-banner" href="/shop/" aria-label="Check the supply"><span class="supply-track" aria-hidden="true"><span class="supply-run"><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span></span><span class="supply-run"><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span><span>Check the supply →</span></span></span></a>
+<main><h1 class="sr">Pantha</h1><img class="poster" src="POSTER_SRC" alt="Extruded silver PANTHA lettering above a dark metallic Pantha emblem."><canvas id="study" aria-hidden="true"></canvas><div class="veil"></div><canvas id="tunnel" aria-hidden="true"></canvas><section id="poster" class="event" aria-label="Event details">
+<!-- The event the tunnel arrives at: edit the date, lineup and poster images here. -->
+<div class="event-layout">
+<div class="event-artwork"><img src="/drinks-and-games-nov-27.jpg" alt="Drinks &amp; Games poster for 27 November at NEVER"><img src="/lamsi-nov-27.jpg" alt="LAMSI DJ set poster for Drinks &amp; Games"></div>
+<div class="event-details-slot"><div class="event-details">
+<p class="event-date">27 November</p>
+<p class="event-venue">NEVER <span aria-hidden="true">/</span> Carrer de la Cera 17, Barcelona</p>
+<p class="event-lineup">LAMSI DJ set</p>
+<div class="event-actions"><button class="ticket-button" type="button" disabled><span class="action-label">Buy tickets</span> <span aria-hidden="true">↗</span></button><a class="directions-button" href="https://www.google.com/maps/search/?api=1&amp;query=Carrer+de+la+Cera+17%2C+Barcelona"><span class="action-label">Get directions</span></a></div>
+<p class="ticket-status">Ticket sales aren’t open yet.</p>
+</div></div>
+</div>
+</section>
+<div class="scrim"></div>
+<p class="cue scroll-cue">Keep scrolling <i aria-hidden="true">↓</i></p>
+<p id="status" aria-live="off">Preparing…</p>
+<div class="hud"><div class="lights"><span id="hint">Drag to turn</span>
+<div class="panel" id="lightPanel" hidden><fieldset id="controls"><legend class="sr">Lighting</legend>
+<div class="row"><label for="key">Key</label><input id="key" type="range" min="0" max="200" value="100"><output id="keyValue" for="key">100%</output></div><div class="swatches" role="radiogroup" aria-label="Key light colour"><label style="--c:#ffffff"><input type="radio" name="keyColour" value="#ffffff" checked><span class="sr">White</span></label><label style="--c:#ff2a2a"><input type="radio" name="keyColour" value="#ff2a2a"><span class="sr">Red</span></label><label style="--c:#ff8a1f"><input type="radio" name="keyColour" value="#ff8a1f"><span class="sr">Sodium</span></label><label style="--c:#ff2d95"><input type="radio" name="keyColour" value="#ff2d95"><span class="sr">Neon pink</span></label><label style="--c:#7b3cff"><input type="radio" name="keyColour" value="#7b3cff"><span class="sr">UV violet</span></label></div>
+<div class="row"><label for="fill">Fill</label><input id="fill" type="range" min="0" max="300" value="100"><output id="fillValue" for="fill">100%</output></div><div class="swatches" role="radiogroup" aria-label="Fill light colour"><label style="--c:#ffffff"><input type="radio" name="fillColour" value="#ffffff" checked><span class="sr">White</span></label><label style="--c:#19d3ff"><input type="radio" name="fillColour" value="#19d3ff"><span class="sr">Cyan</span></label><label style="--c:#2f5bff"><input type="radio" name="fillColour" value="#2f5bff"><span class="sr">Deep blue</span></label><label style="--c:#1fe0b8"><input type="radio" name="fillColour" value="#1fe0b8"><span class="sr">Teal</span></label><label style="--c:#ff2a2a"><input type="radio" name="fillColour" value="#ff2a2a"><span class="sr">Red</span></label></div></fieldset>
+<button type="button" id="reset">Reset</button></div>
+<button type="button" id="lightsToggle" aria-expanded="false" aria-controls="lightPanel">Lights <i aria-hidden="true">▴</i></button></div>
+<button type="button" id="tickets">Get tickets</button></div></main>
+<script>SCRIPT_CONTENT</script></body></html>

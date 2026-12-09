@@ -39,7 +39,7 @@
 .box { border: 1px solid #66727d; border-radius: 3px; box-shadow: var(--bevel); backdrop-filter: none; }
 .wardrobe-dock {
   position: fixed; z-index: 3; left: clamp(.7rem, 4vw, 5rem); top: 52%; transform: translateY(-50%);
-  display: grid; grid-template-columns: var(--rail) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem;
   width: min(36vw, 58vh, 32rem); max-height: 74vh;
 }
 .wardrobe-dock .panel {
@@ -47,7 +47,7 @@
   width: auto; min-width: 0; max-height: inherit; overflow-y: auto;
   padding: clamp(.45rem, 1vh, .8rem);
   background: repeating-linear-gradient(0deg,#78828b08 0 1px,transparent 1px 3px), linear-gradient(135deg,#303641f2,#171d25e8 70%);
-  border: 2px solid #68737d; border-left: 0; border-radius: 0 15px 7px 0; box-shadow: var(--bevel);
+  border: 2px solid #68737d; border-radius: 3px 15px 7px 7px; box-shadow: var(--bevel);
   scrollbar-width: thin; scrollbar-color: #70787d #293039;
 }
 .panel > .box { margin: 0; flex-shrink: 0; }
@@ -63,11 +63,11 @@
 .item-blurb { margin: .25rem 0 0; color: var(--mute); }
 .cards-box, .cards-box.is-active { padding: .22rem; border: 1px solid #191e26; background: #10161ac4; gap: .3rem; box-shadow: 0 1px 0 #74808a7a; }
 .card {
-  aspect-ratio: 1.24; overflow: hidden; border: 1px solid #58616a; border-radius: 2px;
+  aspect-ratio: .8; overflow: hidden; border: 1px solid #58616a; border-radius: 2px;
   background: radial-gradient(ellipse at 50% 40%,#434952,#222830 72%);
   box-shadow: inset 1px 1px 2px #15181f; filter: none;
 }
-.card img { top: -3%; height: 106%; }
+.card img { top: 6%; height: 92%; }
 .card .tag { top: .45rem; right: .5rem; }
 .card .tag, .card .badge, .item-blurb { font-weight: 600; text-shadow: var(--shadow); }
 .card .badge { color: #bac0c0; }
@@ -98,27 +98,31 @@
 }
 .panel .add-box:hover, .panel .add-box.is-active { color: #f0d195; border-color: var(--hot); }
 .wardrobe-dock .model-box {
-  position: static; width: auto; height: auto; padding: .5rem .22rem;
-  display: grid; grid-template: minmax(0,1fr) auto auto / 1fr 1fr; gap: .3rem 0;
-  border-radius: 8px 0 0 3px; border: 1px solid #78838b;
+  position: static; width: auto; height: auto; padding: .35rem;
+  display: flex; align-items: stretch; gap: .35rem;
+  border-radius: 8px 15px 3px 3px; border: 1px solid #78838b;
   background: repeating-linear-gradient(165deg,transparent 0 3px,#22283710 3px 4px),var(--metal);
 }
 .model-box .model-label {
-  grid-area: 1 / 1 / 2 / 3; place-self: center; writing-mode: vertical-rl; transform: rotate(180deg);
-  font: var(--display); font-size: clamp(1.2rem, 2.8vw, 2.65rem); font-style: italic;
-  line-height: 1; white-space: nowrap; letter-spacing: -.055em;
+  align-self: center; padding: 0 .35rem 0 .2rem;
+  font: var(--display); font-size: clamp(1rem, 1.9vw, 1.6rem); font-style: italic;
+  line-height: 1; white-space: nowrap; letter-spacing: -.04em; opacity: 1; margin: 0;
   color: #202834; text-shadow: -1px -1px 1.2px #a3aeb4, 1px 1px 1.4px #414956;
 }
-.model-box .arrow {
-  grid-row: 3; width: 100%; height: 1.65rem; font-size: 1.25rem;
-  background: #29303a; color: #d7bb8d; box-shadow: inset 0 1px 1px #10141b, 0 1px 0 #a0a9af;
+/* Him / Her: big switch buttons; the chosen player glows brass, the other sits dark */
+.wardrobe-dock .model-box .pick {
+  flex: 1; height: auto; padding: .35rem .5rem; opacity: 1;
+  font: var(--display); font-size: clamp(1.15rem, 2.3vw, 1.9rem); font-style: italic; letter-spacing: .02em; text-transform: uppercase;
+  border: 1px solid #10141b; border-radius: 4px;
+  background: #29303a; color: #8f8a80; text-shadow: none;
+  box-shadow: inset 0 1px 2px #10141b, 0 1px 0 #a0a9af;
 }
-.model-box .arrow[data-dir="-1"] { grid-column: 1; }
-.model-box .arrow[data-dir="1"] { grid-column: 2; }
-.model-box .arrow:hover, .model-box .arrow:focus-visible { background: #424953; color: #ffe3b4; }
-.player-position { grid-area: 2 / 1 / 3 / 3; text-align: center; font-size: .77rem; letter-spacing: .025em; color: #e1ded2; }
-.model-box .player-position b { margin: 0; }
-.model-box.is-active .arrow { animation: none; }
+.wardrobe-dock .model-box .pick:hover { color: #e6d2ad; background: #353c47; }
+.wardrobe-dock .model-box .pick[aria-pressed="true"] {
+  color: #1d2028; border-color: #f3d8a6;
+  background: linear-gradient(#f6dcaa, #d2ac70 55%, #b8925a);
+  box-shadow: 0 0 10px #f0c88066, inset 0 1px 0 #fff4d8;
+}
 .model-box.is-active .model-label { color: #352f27; text-shadow: -1px -1px 0 #dbba89; }
 .controls {
   left: 50%; right: auto; bottom: clamp(.8rem, 3vh, 1.65rem); transform: translateX(-50%); width: max-content;
@@ -139,12 +143,10 @@
   .room-link { font-size: .77rem; }
   .wardrobe-dock { left: .38rem; top: 54%; width: min(49vw, 42vh); --rail: 1.65rem; }
   .wardrobe-dock .panel { padding: .3rem; gap: .3rem; }
-  .wardrobe-dock .model-box { padding: .22rem .1rem; grid-template: minmax(0,1fr) auto auto auto / 1fr; }
-  .model-box .model-label { grid-area: 1 / 1; font-size: 1.1rem; }
-  .player-position { grid-area: 2 / 1; font-size: .73rem; }
-  .model-box .arrow[data-dir="-1"] { grid-area: 3 / 1; }
-  .model-box .arrow[data-dir="1"] { grid-area: 4 / 1; }
-  .card { aspect-ratio: .94; }
+  .wardrobe-dock .model-box { padding: .25rem; gap: .25rem; }
+  .model-box .model-label { display: none; }
+  .wardrobe-dock .model-box .pick { font-size: 1.05rem; padding: .3rem; }
+  .card { aspect-ratio: .8; }
   .card .tag { top: .2rem; right: .22rem; }
   .item-blurb { display: none; }
   .item-name, .item-price { font-size: 1rem; }
@@ -159,8 +161,8 @@
   .title { font-size: 1.3rem; }
   .wardrobe-dock { top: 51%; width: min(43vw, 76vh); max-height: 74vh; }
   .wardrobe-dock .panel { gap: .22rem; padding: .35rem; }
-  .model-box .model-label { font-size: 1.1rem; }
-  .card { aspect-ratio: 1.9; }
+  .wardrobe-dock .model-box .pick { font-size: 1.05rem; padding: .2rem; }
+  .card { aspect-ratio: 1.15; }
   .menu-box li { min-height: 1.25rem; }
   .menu-box .arrow { height: 1.25em; }
   .panel .add-box { padding: .3rem; }
