@@ -38,7 +38,7 @@ const PRODUCTS = GARMENTS.map((g) => DESIGNS.map((d) => ({
 })));
 const HOODIES = PRODUCTS.flat();
 const ALL = HOODIES;
-const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const SIZES = ['S', 'M', 'L', 'XL'];
 const VIEWS = ['Front', 'Back'];
 
 // The Mixamo models. `print` says where the chest and back sit on each one's
@@ -66,10 +66,10 @@ const MODELS = [
 const state = {
   model: 0,
   hoodie: 0,
-  size: 2,
+  size: 1,
   view: 0,
   row: 0,
-  bag: JSON.parse(localStorage.getItem('pantha-bag') || '[]').filter((e) => ALL.some((h) => h.id === e.id)),
+  bag: JSON.parse(localStorage.getItem('pantha-bag') || '[]').filter((e) => ALL.some((h) => h.id === e.id) && SIZES.includes(e.size)),
   bagOpen: false,
   bagRow: 0,
 };

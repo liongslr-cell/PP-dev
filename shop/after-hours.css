@@ -106,10 +106,11 @@
   line-height: 1; white-space: nowrap; letter-spacing: -.04em; opacity: 1; margin: 0;
   color: #202834; text-shadow: -1px -1px 1.2px #a3aeb4, 1px 1px 1.4px #414956;
   position: relative; top: .16em; cursor: default; user-select: none;
+  margin-right: auto; /* the keys sit together on the right */
 }
 /* Him / Her: big switch buttons; the chosen player glows brass, the other sits dark */
 .wardrobe-dock .model-box .pick {
-  flex: 1; height: auto; padding: .12rem .45rem; opacity: 1;
+  flex: 0 0 auto; min-width: 4.6em; height: auto; padding: .12rem .9rem; opacity: 1;
   font: var(--display); font-size: clamp(.88rem, 2vh, 1.05rem); font-style: italic; letter-spacing: .02em; text-transform: uppercase;
   border: 1px solid #10141b; border-radius: 4px;
   background: #29303a; color: #4a5057; text-shadow: none;
@@ -145,9 +146,9 @@
   .room-link { font-size: .77rem; }
   .wardrobe-dock { left: .38rem; top: 54%; width: min(49vw, 42vh); --rail: 1.65rem; }
   .wardrobe-dock .panel { padding: .3rem; gap: .3rem; }
-  .wardrobe-dock .model-box { padding: .18rem; gap: .2rem; }
+  .wardrobe-dock .model-box { padding: .18rem; gap: .2rem; justify-content: center; }
   .model-box .model-label { display: none; }
-  .wardrobe-dock .model-box .pick { font-size: .84rem; padding: .14rem; }
+  .wardrobe-dock .model-box .pick { font-size: .84rem; padding: .14rem .8rem; }
   .wardrobe-dock .model-box .pick > span { top: .21em; }
   .card { aspect-ratio: .8; }
   .card .tag { top: .2rem; right: .22rem; }
@@ -164,7 +165,7 @@
   .title { font-size: 1.3rem; }
   .wardrobe-dock { top: 51%; width: min(43vw, 76vh); max-height: 74vh; }
   .wardrobe-dock .panel { gap: .22rem; padding: .35rem; }
-  .wardrobe-dock .model-box .pick { padding: .1rem; }
+  .wardrobe-dock .model-box .pick { padding: .1rem .8rem; }
   .card { aspect-ratio: 1.15; }
   .menu-box li { min-height: 1.25rem; }
   .menu-box .arrow { height: 1.25em; }

@@ -56,12 +56,14 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   background: #000;
   font: var(--menu);
   font-size: 1.6rem;
-  letter-spacing: .12em;
+  letter-spacing: .03em;
   text-transform: uppercase;
   text-shadow: var(--shadow);
   transition: opacity .4s;
   z-index: 15;
 }
+/* Oswald has no slanted face, so lean the word itself */
+.loading span { display: inline-block; transform: skewX(-12deg); }
 .loading span::after { content: "..."; animation: blink 1s steps(2) infinite; }
 .loaded .loading { opacity: 0; pointer-events: none; }
 @keyframes blink { 50% { opacity: 0; } }
