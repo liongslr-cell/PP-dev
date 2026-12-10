@@ -3,14 +3,22 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 
 // Cycles has already lit the room surfaces. These lights follow the same rig
 // for moving characters, which must respond as they turn or switch outfits.
+// ROOM_DIM darkens the baked surfaces (not the glowing neon) so the player stands out.
+const ROOM_DIM = 0.7;
 export function lightPlayerInRoom(room) {
   const rig = room.children.find(o => o.userData.playerLights);
   const definitions = JSON.parse(rig.userData.playerLights);
+  const emitters = new Set(), surfaces = new Set();
   room.traverse(obj => {
-    if (obj.isMesh && obj.userData.webEmissionStrength !== undefined) {
+    if (!obj.isMesh) return;
+    if (obj.userData.webEmissionStrength !== undefined) {
       obj.material.color.multiplyScalar(obj.userData.webEmissionStrength);
+      emitters.add(obj.material);
+    } else {
+      surfaces.add(obj.material);
     }
   });
+  for (const material of surfaces) if (!emitters.has(material)) material.color?.multiplyScalar(ROOM_DIM);
   RectAreaLightUniformsLib.init();
   room.add(new THREE.AmbientLight(0xbcc9db, 0.38));
   let neon;

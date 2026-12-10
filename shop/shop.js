@@ -1343,14 +1343,14 @@ async function start() {
     if (afterHours) {
       const [{ scene: bakedRoom }, { lightPlayerInRoom }] = await Promise.all([
         new GLTFLoader().loadAsync('./assets/after-hours/room.glb'),
-        import('./baked-room.js'),
+        import('./baked-room.js?v=2'),
       ]);
       room = bakedRoom;
       bakedNeon = lightPlayerInRoom(room);
       bakedNeonIntensity = bakedNeon?.intensity ?? 0;
       studioLights.visible = false;
       scene.add(room);
-      scene.background.set('#1a2c30');
+      scene.background.set('#111d20');
       scene.fog.color.copy(scene.background);
     } else {
       buildRoom();

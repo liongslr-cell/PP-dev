@@ -110,12 +110,14 @@ export function createTunnel(canvas, section) {
       }
       const projection = new T.Mesh(geometry, material);
       projection.position.z = -9 - row * 7.3 - (side > 0 ? 1.8 : 0);
+      projection.scale.y = archive.scale.x;
       archive.add(projection);
       projections.push(projection);
     });
   });
 
-  // Two WebGL posters at the end of the tunnel land exactly on the HTML artwork.
+  // Two WebGL posters at the end of the tunnel land exactly on the HTML artwork, which stays
+  // invisible: the posters are never swapped, only the text and buttons fade in around them.
   const eventArt = new T.Group();
   eventArt.position.z = -52;
   scene.add(eventArt);
@@ -141,6 +143,8 @@ export function createTunnel(canvas, section) {
     }
     alignPosters();
     new ResizeObserver(alignPosters).observe(section.querySelector('.event-artwork'));
+    // The tunnel's own posters zoom straight in and stay; the page's copies only hold the layout.
+    section.classList.add('gl-posters');
   }).catch(error => console.error('Could not load the event section', error));
 
   // Speed streaks: sample along rays from the vanishing point, leaving the centre sharp.
@@ -203,7 +207,10 @@ export function createTunnel(canvas, section) {
     if (!w || !h) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // Narrow screens squeeze the tube sideways to fit; squeeze the photos' height to match,
+    // or they would look stretched tall.
     archive.scale.x = T.MathUtils.clamp(camera.aspect, 0.55, 1);
+    for (const projection of projections) projection.scale.y = archive.scale.x;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.setSize(w, h, false);
     const buffer = renderer.getDrawingBufferSize(new T.Vector2());
@@ -228,7 +235,7 @@ export function createTunnel(canvas, section) {
     section.style.opacity = arrival;
     archive.visible = phase < 1;
     eventArt.visible = phase > 0.18;
-    const posterOpacity = T.MathUtils.smoothstep(phase, 0.18, 0.33) * (1 - arrival);
+    const posterOpacity = T.MathUtils.smoothstep(phase, 0.18, 0.33);
     for (const poster of eventArt.children) poster.material.opacity = posterOpacity;
     // The channel switch cuts straight into it, so the tunnel starts mostly lit, not from black.
     const archiveOpacity = T.MathUtils.smoothstep(phase, -0.1, 0.06) * (1 - T.MathUtils.smoothstep(phase, 0.78, 1));

@@ -3,9 +3,9 @@
 // through the fading snow while a green on-screen "CH" label lingers.
 // Drawn on a low-res 2D canvas (PIXEL css px per pixel) layered over the tunnel and the event.
 const PIXEL = 3;
-const SNOW = 280;     // ms: snow at full strength until here, then fades out
-const CLEAR = 420;    // ms: snow gone
-const OSD = 1100;     // ms: the channel label is gone
+const SNOW = 400;     // ms: snow at full strength until here, then fades out
+const CLEAR = 600;    // ms: snow gone
+const OSD = 1300;     // ms: the channel label is gone
 const CHANNEL = 'CH 03';
 
 export function createChannelSwitch(after, shaken) {
