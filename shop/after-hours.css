@@ -129,7 +129,7 @@
 .controls {
   left: 50%; right: auto; bottom: clamp(.8rem, 3vh, 1.65rem); transform: translateX(-50%); width: max-content;
   max-width: 74vw; padding: .45rem 1rem; gap: .3rem 1rem;
-  background: linear-gradient(#26323adb,#182129ef); border-block: 1px solid #76838a96; color: var(--ink);
+  background: none; border: 0; color: var(--ink); opacity: .62; /* bare, faint hints */
   text-shadow: var(--shadow);
 }
 .controls b { color: #cfb793; }
@@ -159,6 +159,17 @@
   .menu-box .arrow { width: 1em; }
   .size-meter { display: none; }
   .controls { padding: .5rem .8rem; }
+}
+/* Fonts report their line boxes differently per platform (Windows vs Apple), so nudged text
+   that looks centred here can sit high or low on a phone. Where the browser can trim each line
+   to the capitals, do that and drop the nudges: the text then centres in its box everywhere. */
+@supports (text-box: trim-both cap alphabetic) {
+  .title, .model-box .model-label, .wardrobe-dock .model-box .pick,
+  .menu-box li span:not(.size-meter), .menu-box .arrow, .add-box, .bag-count, .item-name, .tag {
+    text-box: trim-both cap alphabetic;
+  }
+  .title a, .model-box .model-label, .wardrobe-dock .model-box .pick > span { top: 0 !important; }
+  .title-bar { padding-block: .5rem; } /* even padding now that the text box is the capitals */
 }
 @media (max-height: 570px) and (min-aspect-ratio: 1/1) {
   .title-bar { top: .35rem; padding: .25rem .55rem; }

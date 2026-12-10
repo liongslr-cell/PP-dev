@@ -51,11 +51,13 @@ function wordmark() {
 // distance from the wordmark; closeY/closeScale set where the zoom ends (null: the emblem's middle).
 // lightScale grows the light rig around the emblem by that much, so the bigger emblem is lit
 // the way the desktop one is (panels further out and larger, same light per area).
+// lightScale below 1 pulls the rig in toward the emblem (desktop), for a darker, moodier pool.
+// sweep is [where the floor starts curving up, curve radius]: closer puts the wall behind the emblem.
 export const PORTRAIT = .8;
 const DESK_PIVOT = [0,1.30,.20]; // middle of the emblem in the desktop layout
 const LAYOUTS = {
-  wide: {scale:1, forward:0, textZ:0, lift:0, distance:14, centerY:2.18, eye:-.93, halfWidth:7.99, lightScale:1, closeY:null, closeScale:1},
-  tall: {scale:4.5, forward:-1.9, textZ:3, lift:1.5, distance:6.5, centerY:3.8, eye:.6, halfWidth:8.7, lightScale:2.5, closeY:4.2, closeScale:2.5}
+  wide: {scale:1, forward:0, textZ:0, lift:0, distance:14, centerY:2.18, eye:-.93, halfWidth:7.99, lightScale:.6, sweep:[-4.5,4], closeY:null, closeScale:1},
+  tall: {scale:4.5, forward:-1.9, textZ:3, lift:1.5, distance:6.5, centerY:3.8, eye:.6, halfWidth:8.7, lightScale:2.5, sweep:[-11,7], closeY:5.81, closeScale:2.5}
 };
 
 export function makeScene(portrait = false) {
@@ -76,12 +78,12 @@ export function makeScene(portrait = false) {
   // Drag-to-tumble turns the camera around the middle of the emblem.
   const pivot = new T.Box3().setFromObject(emblem).getCenter(new T.Vector3());
   // Where pose() starts wide and where its zoom ends, close on the emblem.
-  // The zoom ends low enough on tall screens that the camera passes under the wordmark.
+  // On tall screens the zoom ends on the hole in the emblem, passing between the N and the T.
   const frame = {distance:look.distance, centerY:look.centerY, wideZ:look.textZ,
     closeY:look.closeY ?? pivot.y, closeZ:emblem.position.z, closeScale:look.closeScale,
     eye:look.eye, halfWidth:look.halfWidth};
   // A continuous studio sweep lets the floor roll gently into the dark wall.
-  const radius = 7, bendStart = -11;
+  const [bendStart, radius] = look.sweep;
   const profile = [[0,45],[0,bendStart]];
   for (let i=1;i<=48;i++) {
     const a=i/48*Math.PI/2;

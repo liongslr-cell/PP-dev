@@ -20,7 +20,7 @@ main{position:sticky;top:0;width:100%;height:100svh;overflow:hidden;background:#
 .hud{position:absolute;inset:auto max(18px,3vw) max(16px,3vh);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;pointer-events:none;font:500 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.05em;color:#ffffffbf;text-shadow:0 1px 3px #000c}
 .cue,#tickets{transition:opacity .3s}
 /* Scroll cue: centred above the HUD, the arrow bobbing underneath. */
-.scroll-cue{position:absolute;left:50%;bottom:max(86px,13svh);transform:translateX(-50%);display:grid;justify-items:center;gap:4px;margin:0;pointer-events:none;font:500 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000c}
+.scroll-cue{position:absolute;left:50%;bottom:max(16px,3vh);transform:translateX(-50%);display:grid;justify-items:center;gap:4px;margin:0;pointer-events:none;font:500 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000c}
 .scroll-cue i{font-style:normal;font-size:13px;animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(4px)}}
 #tickets{pointer-events:auto;padding:4px 0;border:0;background:none;color:#fff;font:800 13px/1 Benzin,"Arial Black",sans-serif;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 1px 4px #000c;cursor:pointer}#tickets:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}#tickets:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .lights{display:grid;justify-items:start;gap:8px;width:190px;pointer-events:auto;transition:opacity .3s}.panel{display:grid;gap:4px;width:100%}.panel[hidden]{display:none}
@@ -36,7 +36,7 @@ input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-w
 #status{position:absolute;top:calc(var(--banner) + 16px);right:max(18px,3vw);margin:0;pointer-events:none;white-space:nowrap;font:500 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.05em;font-variant-numeric:tabular-nums;color:#ffffffbf;text-shadow:0 1px 3px #000c;transition:opacity .3s}
 #reset{justify-self:end;padding:3px 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-shadow:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}#reset:focus-visible{outline:1px solid #fff;outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:420px){.scroll-cue{bottom:max(124px,15svh)}.hud{inset-inline:14px;gap:12px}.lights{width:min(170px,48vw)}.row{grid-template-columns:2.4em 1fr 3.2em;gap:6px}.swatches{margin-left:calc(2.4em + 6px)}}
+@media(max-width:420px){.scroll-cue{bottom:calc(max(16px,3vh) + 58px)}.hud{inset-inline:14px;gap:12px}.lights{width:min(170px,48vw)}.row{grid-template-columns:2.4em 1fr 3.2em;gap:6px}.swatches{margin-left:calc(2.4em + 6px)}}
 @media(prefers-reduced-motion:reduce){.scroll-cue i{animation:none}}
 /* Shop banner along the top. */
 :root{--banner:calc(3.6rem + env(safe-area-inset-top))}
