@@ -660,7 +660,7 @@ function playEntrance(now) {
   // reduced motion: the same order, faded instead of flickered
   const neon = reduce.matches ? smooth(0.05, 0.4) : strike(e, 0.1, 0.55);
   // the neon is on by ~0.65 s; the room holds dark for half a second before it flickers up
-  const lit = reduce.matches ? smooth(0.9, 1.5) : 0.03 + 0.97 * strike(e, 1.15, 0.6) * smooth(1.15, 1.8);
+  const lit = reduce.matches ? smooth(0.9, 1.5) : strike(e, 1.15, 0.6) * smooth(1.15, 1.8);
   setEntrance(neon, lit);
   if (e > 1.9) { setEntrance(1, 1); entrance.done = true; }
 }
@@ -1303,7 +1303,8 @@ function resize() {
   // Look slightly across the rug on tall screens to keep the fixed wall sign in frame.
   frame.cameraX = phone && afterHours ? -0.8 * THREE.MathUtils.clamp((0.85 - camera.aspect) / 0.4, 0, 1) : 0;
   if (phone) {
-    frame.x = 0;
+    // camera trucked a little to the left (aim and position move together)
+    frame.x = afterHours ? -0.08 : 0;
     // same composition as desktop: full body on the right, small panel on the left
     // overlapping him a little. Fit by height so he fills the frame.
     // Fit by height, but never so close that his arms (~1 m across) leave the screen.
@@ -1481,7 +1482,7 @@ function tick(now) {
   neonLight.intensity = 3.5 * flicker;
   // the sign itself glows from the start, but its red spill on the character rises with the room,
   // or the shirt and print light up on their own in the dark
-  if (bakedNeon) bakedNeon.intensity = bakedNeonIntensity * flicker * (0.04 + 0.96 * entrance.room);
+  if (bakedNeon) bakedNeon.intensity = bakedNeonIntensity * flicker * entrance.room;
 
   // zooming in also tilts the aim up toward the chest, where the print is
   zoom.value = THREE.MathUtils.damp(zoom.value, zoom.target, 8, dt);
@@ -1532,7 +1533,7 @@ async function start() {
   // fetch the other model in the background so switching is instant
   setTimeout(() => MODELS.forEach((m) => loadModel(m).catch(console.error)), 1500);
   entrance.start = performance.now();
-  setEntrance(0, 0.03);
+  setEntrance(0, 0);
   document.documentElement.classList.add('loaded');
   requestAnimationFrame(tick);
 }

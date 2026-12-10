@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./shop.css?v=42" />
+    <link rel="stylesheet" href="./shop.css?v=44" />
     <script>
       // After Hours is the default room; ?room=original opens the first shop.
       if (new URLSearchParams(location.search).get('room') !== 'original') {
@@ -17,7 +17,7 @@
         document.title = 'After Hours · Pantha Supply';
         const sheet = document.createElement('link');
         sheet.rel = 'stylesheet';
-        sheet.href = './after-hours.css?v=32';
+        sheet.href = './after-hours.css?v=39';
         document.head.append(sheet);
       }
     </script>
@@ -106,6 +106,6 @@
     <p class="toast" id="toast" role="status"></p>
     <div class="crt" aria-hidden="true"></div>
 
-    <script type="module" src="./shop.js?v=66"></script>
+    <script type="module" src="./shop.js?v=69"></script>
   </body>
 </html>

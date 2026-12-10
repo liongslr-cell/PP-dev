@@ -34,6 +34,14 @@
   text-shadow: 0 -1px 1px #e1ded64d, 0 1px 2px #282d3e;
 }
 .title a { top: .16em; }
+/* a back arrow on the title card, slanted like the lettering, behind the text; its head pokes
+   out past the card's left edge */
+.title-bar::before {
+  content: ''; position: absolute; z-index: 0; left: -1rem; top: 50%; translate: 0 -50%;
+  height: 92%; aspect-ratio: 64 / 28; transform: skewX(-14deg); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23a9b4bc'/%3E%3Cstop offset='.5' stop-color='%236f7b85'/%3E%3Cstop offset='1' stop-color='%234a545e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4.5 15 24 3.5v6.5h37v10H24v6.5Z' fill='%230f1419' transform='translate(1.6 1.6)' stroke='%230f1419' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M3 13.5 22.5 2v6.5h37v10h-37V25Z' fill='url(%23g)' stroke='%23161c22' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M5.6 13 21.6 3.6M23.4 9.5H58.6' fill='none' stroke='%23e3e9ed' stroke-opacity='.75' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.title-bar .title { position: relative; z-index: 1; }
 /* the bag title is lettered like Pantha Supply: soft grey with a soft shadow, not white with a hard one */
 .bag-title { color: #c4c9c8; text-shadow: 0 -1px 1px #e1ded64d, 0 1px 2px #282d3e; filter: drop-shadow(1px 2px 1px #111820); }
 .room-link { margin: 0; border: 0; border-left: 1px solid #687077; background: none; color: var(--mute); font-size: .85rem; }
