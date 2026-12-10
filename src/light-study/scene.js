@@ -49,10 +49,13 @@ function wordmark() {
 // right up to a wide-angle camera and the emblem, drawn much larger, stands well behind it.
 // textZ moves the wordmark toward the camera; forward moves the emblem; distance is the camera's
 // distance from the wordmark; closeY/closeScale set where the zoom ends (null: the emblem's middle).
+// lightScale grows the light rig around the emblem by that much, so the bigger emblem is lit
+// the way the desktop one is (panels further out and larger, same light per area).
 export const PORTRAIT = .8;
+const DESK_PIVOT = [0,1.30,.20]; // middle of the emblem in the desktop layout
 const LAYOUTS = {
-  wide: {scale:1, forward:0, textZ:0, lift:0, distance:14, centerY:2.18, eye:-.93, halfWidth:7.99, keyLift:0, closeY:null, closeScale:1},
-  tall: {scale:4.5, forward:-1.9, textZ:3, lift:1.5, distance:6.5, centerY:3.8, eye:.6, halfWidth:8.7, keyLift:6, closeY:4.2, closeScale:2.5}
+  wide: {scale:1, forward:0, textZ:0, lift:0, distance:14, centerY:2.18, eye:-.93, halfWidth:7.99, lightScale:1, closeY:null, closeScale:1},
+  tall: {scale:4.5, forward:-1.9, textZ:3, lift:1.5, distance:6.5, centerY:3.8, eye:.6, halfWidth:8.7, lightScale:2.5, closeY:4.2, closeScale:2.5}
 };
 
 export function makeScene(portrait = false) {
@@ -94,12 +97,15 @@ export function makeScene(portrait = false) {
   sweep.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   sweep.setIndex(indices); sweep.computeVertexNormals();
   scene.add(new T.Mesh(sweep,new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})));
+  // The rig is placed for the desktop emblem; on phones it is scaled about the emblem's middle.
+  const k = look.lightScale;
+  const place = p => k === 1 ? p : p.map((v,i) => pivot.getComponent(i) + (v - DESK_PIVOT[i])*k);
   function softbox(intensity,w,h,position,target) {
-    const light = new T.RectAreaLight(0xffffff,intensity,w,h);
-    light.position.set(...position); light.lookAt(...target);
+    const light = new T.RectAreaLight(0xffffff,intensity,w*k,h*k);
+    light.position.set(...place(position)); light.lookAt(...place(target));
     scene.add(light); return light;
   }
-  const key = softbox(11,3.8,4.6,[-7.3,6.6+look.keyLift,4.8],[-1.5,2+look.keyLift/2,0]);
+  const key = softbox(11,3.8,4.6,[-7.3,6.6,4.8],[-1.5,2,0]);
   const fill = softbox(.8,3.5,4.2,[8.6,4.2,3.8],[1,2,0]);
   return {scene,key,fill,pivot,frame};
 }

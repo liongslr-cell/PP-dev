@@ -33,7 +33,7 @@
   color: #c4c9c8; background: none; -webkit-text-stroke: 0;
   text-shadow: 0 -1px 1px #e1ded64d, 0 1px 2px #282d3e;
 }
-.title a { top: .12em; }
+.title a { top: .16em; }
 .room-link { margin: 0; border: 0; border-left: 1px solid #687077; background: none; color: var(--mute); font-size: .85rem; }
 .room-link:hover, .room-link:focus-visible { color: var(--hot); }
 .box { border: 1px solid #66727d; border-radius: 3px; box-shadow: var(--bevel); backdrop-filter: none; }
@@ -141,6 +141,7 @@
   :root { --hud-softness: .3px; }
   .title-bar { left: .55rem; gap: .45rem; padding: .45rem .55rem .55rem; }
   .title { font-size: min(5.5vw, 1.7rem); }
+  .title a { top: .235em; }
   .room-link { font-size: .77rem; }
   .wardrobe-dock { left: .38rem; top: 54%; width: min(49vw, 42vh); --rail: 1.65rem; }
   .wardrobe-dock .panel { padding: .3rem; gap: .3rem; }
