@@ -4,36 +4,40 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // ---------------------------------------------------------------------------
-// Catalogue: the three final tee designs (prices are placeholders)
+// Catalogue: two garments, each in all three designs (prices are placeholders)
 // ---------------------------------------------------------------------------
-// HOODIES keeps its old name; the items are tees now. `design` is a cut-out PNG
-// printed on the chest of the card drawing and of the 3D model.
-const HOODIES = [
-  {
-    id: 'panthapit', name: 'PanthaPit Tee', colour: 'Black', price: 35,
-    blurb: 'Black tee with the red and white PanthaPit logo on the chest.',
-    body: '#141418', design: './assets/designs/panthapit.png?v=1', printW: 0.24,
-  },
-  {
-    id: 'dg', name: 'D&G Tee', colour: 'White', price: 35,
-    blurb: 'White tee with the red D&G print, outlined in black.',
-    body: '#ebe8e1', design: './assets/designs/dg.png?v=1', printW: 0.27,
-  },
-  {
-    id: 'peak', name: 'Peak Tee', colour: 'Black', price: 35,
-    blurb: 'Black tee with the Panthapit mountain under a ring of stars.',
-    body: '#141418', design: './assets/designs/peak.png?v=1', printW: 0.25,
-  },
+const GARMENTS = [
+  { id: 'tee', name: 'Tee', colour: 'Black', body: '#141418', price: 35, long: false },
+  { id: 'longsleeve', name: 'Longsleeve', colour: 'White', body: '#b6b3ac', price: 40, long: true },
 ];
-for (const h of HOODIES) {
-  h.img = new Image();
-  h.img.src = h.design;
-  h.img.decode().then(() => {
-    h.thumb = null; // redraw the card with its print
-    renderCards();
-    if (HOODIES[state.hoodie] === h) drawPrint(h);
-  }, () => {});
-}
+// Each design is a cut-out PNG: `onDark` for the black tee, `onLight` (white ink turned
+// black, the red kept) for the white longsleeve. printW is the chest print width in metres.
+const DESIGNS = [
+  { id: 'panthapit', name: 'PanthaPit', what: 'the PanthaPit logo', onDark: 'panthapit.png', onLight: 'panthapit-dark.png', printW: 0.24 },
+  { id: 'dg', name: 'D&G', what: 'the red D&G print', onDark: 'dg.png', onLight: 'dg.png', printW: 0.27 },
+  { id: 'peak', name: 'Peak', what: 'the Panthapit mountain and stars', onDark: 'peak.png', onLight: 'peak-dark.png', printW: 0.25 },
+];
+const prints = {};
+const printImage = (file) => {
+  if (!prints[file]) {
+    const img = prints[file] = new Image();
+    img.src = `./assets/designs/${file}?v=1`;
+    img.decode().then(() => {
+      for (const h of ALL) if (h.img === img) h.thumb = null; // redraw the cards with their print
+      renderCards();
+      if (HOODIES[state.hoodie].img === img) drawPrint(HOODIES[state.hoodie]);
+    }, () => {});
+  }
+  return prints[file];
+};
+// One product per garment and design: six cards, the black tees first. HOODIES is the old name.
+const PRODUCTS = GARMENTS.map((g) => DESIGNS.map((d) => ({
+  id: `${d.id}-${g.id}`, name: `${d.name} ${g.name}`, colour: g.colour, price: g.price,
+  blurb: `${g.colour} ${g.name.toLowerCase()} with ${d.what} on the chest.`,
+  body: g.body, long: g.long, printW: d.printW, img: printImage(g.long ? d.onLight : d.onDark),
+})));
+const HOODIES = PRODUCTS.flat();
+const ALL = HOODIES;
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const VIEWS = ['Front', 'Back'];
 
@@ -65,7 +69,7 @@ const state = {
   size: 2,
   view: 0,
   row: 0,
-  bag: JSON.parse(localStorage.getItem('pantha-bag') || '[]').filter((e) => HOODIES.some((h) => h.id === e.id)),
+  bag: JSON.parse(localStorage.getItem('pantha-bag') || '[]').filter((e) => ALL.some((h) => h.id === e.id)),
   bagOpen: false,
   bagRow: 0,
 };
@@ -79,7 +83,10 @@ const bagListEl = $('bag-list');
 // Sound: short synthesized blips (no files)
 // ---------------------------------------------------------------------------
 let audio;
+// M (or the hint button) mutes the blips; remembered between visits.
+let muted = localStorage.getItem('pantha-muted') === '1';
 function blip(freq = 660, length = 0.05, type = 'square', gain = 0.035) {
+  if (muted) return;
   try {
     audio ??= new AudioContext();
     const osc = audio.createOscillator();
@@ -104,7 +111,7 @@ const sfx = {
 // Menu
 // ---------------------------------------------------------------------------
 const rows = [
-  { id: 'hoodie', label: 'Tee', get: () => `${HOODIES[state.hoodie].colour}`, step: (d) => setHoodie(state.hoodie + d) },
+  { id: 'hoodie', label: 'Item', get: () => HOODIES[state.hoodie].name, step: (d) => setHoodie(state.hoodie + d) },
   { id: 'size', label: 'Size', get: () => SIZES[state.size], step: (d) => { state.size = wrap(state.size + d, SIZES.length); } },
   { id: 'view', label: 'View', get: () => VIEWS[state.view], step: (d) => { state.view = wrap(state.view + d, 2); turnTo(state.view); } },
   { id: 'add', label: 'Add to bag', action: addToBag },
@@ -189,6 +196,7 @@ for (const [el, id] of [[addBtn, 'add'], [bagBtn, 'bag'], [modelBox, 'model']]) 
     state.row = index;
     const pick = e.target.closest('[data-pick]');
     if (pick) { if (Number(pick.dataset.pick) !== state.model) { sfx.change(); setModel(Number(pick.dataset.pick)); } else renderMenu(); }
+    else if (id === 'model') return; // only Him and Her switch; the PLAYER label and the gaps do nothing
     else if (rows[index].action) rows[index].action();
     else change(Number(e.target.closest('[data-dir]')?.dataset.dir ?? 1));
   });
@@ -301,7 +309,7 @@ function addToBag() {
 
 function bagRows() {
   const list = state.bag.map((entry, i) => {
-    const h = HOODIES.find((x) => x.id === entry.id) ?? HOODIES[0];
+    const h = ALL.find((x) => x.id === entry.id) ?? ALL[0];
     return {
       label: `${h.name} ${h.colour}`, value: `${entry.size} · €${h.price}`,
       action: () => { state.bag.splice(i, 1); saveBag(); sfx.back(); state.bagRow = Math.min(state.bagRow, bagRows().length - 1); renderBag(); renderMenu(); },
@@ -335,7 +343,7 @@ function renderBag() {
     li.addEventListener('click', () => { state.bagRow = i; row.action(); });
     bagListEl.append(li);
   });
-  const total = state.bag.reduce((sum, e) => sum + (HOODIES.find((x) => x.id === e.id)?.price ?? 0), 0);
+  const total = state.bag.reduce((sum, e) => sum + (ALL.find((x) => x.id === e.id)?.price ?? 0), 0);
   $('bag-total').innerHTML = `<span>Total</span><span>€${total}</span>`;
 }
 
@@ -375,6 +383,7 @@ addEventListener('keydown', (e) => {
   const k = e.key;
   if (battle.on) { endBattle(); e.preventDefault(); return; } // any key ends the battle
   if (k === 'b' || k === 'B') { startBattle(); e.preventDefault(); return; }
+  if (k === 'm' || k === 'M') { toggleMute(); e.preventDefault(); return; }
   if (k === 'ArrowUp' || k === 'w' || k === 'W') { move(-1); e.preventDefault(); }
   else if (k === 'ArrowDown' || k === 's' || k === 'S') { move(1); e.preventDefault(); }
   else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { change(-1); e.preventDefault(); }
@@ -1006,6 +1015,20 @@ function endBattle() {
 addEventListener('pointerdown', () => {
   if (battle.on && performance.now() - battle.since > 150) endBattle();
 }, true);
+function showMute() {
+  $('mute-label').textContent = muted ? 'Unmute' : 'Mute';
+  $('mute-btn').setAttribute('aria-pressed', muted);
+}
+function toggleMute() {
+  muted = !muted;
+  localStorage.setItem('pantha-muted', muted ? '1' : '0');
+  showMute();
+  if (!muted) sfx.change();
+  toast(muted ? 'Sound off' : 'Sound on');
+}
+showMute();
+$('mute-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); });
+
 $('battle-btn').addEventListener('click', (e) => {
   e.stopPropagation();
   if (performance.now() - battle.endedAt < 400) return; // this click just ended one
@@ -1143,6 +1166,8 @@ addEventListener('resize', resize);
 // Drawn on a 240 x 300 layout, output at TEE_W x TEE_H.
 // ---------------------------------------------------------------------------
 const SHIRT = new Path2D('M96 50 Q120 44 144 50 L180 60 Q200 70 218 98 L196 128 Q186 122 178 118 L181 252 Q120 259 59 252 L62 118 Q54 122 44 128 L22 98 Q40 70 60 60 Z');
+// Longsleeve: same body, sleeves hanging a little away from it down to ribbed cuffs.
+const LONG = new Path2D('M96 50 Q120 44 144 50 L180 60 Q200 68 206 92 L226 238 L203 243 L183 128 L181 252 Q120 259 59 252 L57 128 L37 243 L14 238 L34 92 Q40 68 60 60 Z');
 const TEE_W = 136;
 const TEE_H = 170;
 function shirtThumb(h) {
@@ -1154,52 +1179,62 @@ function shirtThumb(h) {
   const k = TEE_W / 240;
   ctx.scale(k, k);
   const dark = new THREE.Color(h.body).getHSL({}).l < 0.2;
+  const SHAPE = h.long ? LONG : SHIRT;
   // fabric
   ctx.fillStyle = dark ? '#1a1a1f' : h.body;
-  ctx.fill(SHIRT);
+  ctx.fill(SHAPE);
   ctx.save();
-  ctx.clip(SHIRT);
+  ctx.clip(SHAPE);
   const blurred = (px, draw) => { ctx.save(); ctx.filter = `blur(${px * k}px)`; draw(); ctx.restore(); };
-  // light from the upper left: sides and underarms fall off into shadow
-  let g = ctx.createLinearGradient(30, 0, 210, 0);
-  g.addColorStop(0, 'rgba(0,0,0,.42)');
-  g.addColorStop(0.3, 'rgba(255,255,255,.07)');
-  g.addColorStop(0.55, 'rgba(255,255,255,.03)');
-  g.addColorStop(1, 'rgba(0,0,0,.5)');
+  // Soft product-shot light: a lit chest, a shadow just inside the outline for volume,
+  // a few gentle drape folds, all low contrast so the cloth stays clean.
+  const shade = (alpha) => `rgba(0,0,0,${dark ? alpha : alpha * 0.38})`;
+  const shine = (alpha) => `rgba(255,255,255,${dark ? alpha : alpha * 2.2})`;
+  let g = ctx.createRadialGradient(112, 118, 8, 112, 130, 150);
+  g.addColorStop(0, shine(0.09));
+  g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 240, 300);
-  g = ctx.createLinearGradient(0, 50, 0, 260);
-  g.addColorStop(0, 'rgba(255,255,255,.1)');
-  g.addColorStop(0.5, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(0,0,0,.3)');
+  g = ctx.createLinearGradient(0, 170, 0, 258);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, shade(0.22));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 240, 300);
-  // folds: sleeve creases, a drape across the waist, hem and cuffs
-  blurred(5, () => {
-    ctx.strokeStyle = 'rgba(0,0,0,.4)';
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.moveTo(62, 112); ctx.quadraticCurveTo(70, 170, 66, 236);
-    ctx.moveTo(178, 112); ctx.quadraticCurveTo(170, 170, 175, 236);
-    ctx.moveTo(48, 104); ctx.lineTo(64, 96);
-    ctx.moveTo(192, 104); ctx.lineTo(176, 96);
-    ctx.stroke();
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = 'rgba(0,0,0,.22)';
-    ctx.beginPath();
-    ctx.moveTo(80, 196); ctx.quadraticCurveTo(120, 214, 164, 190);
-    ctx.moveTo(92, 226); ctx.quadraticCurveTo(130, 236, 170, 222);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.1)';
-    ctx.beginPath();
-    ctx.moveTo(84, 186); ctx.quadraticCurveTo(122, 202, 160, 182);
-    ctx.stroke();
+  blurred(8, () => {
+    ctx.strokeStyle = shade(0.45);
+    ctx.lineWidth = 18;
+    ctx.stroke(SHAPE);
   });
-  ctx.strokeStyle = 'rgba(0,0,0,.28)';
-  ctx.lineWidth = 2;
+  // a fold: its shadow, with a faint highlight just above
+  const fold = (path, width, low, high) => {
+    blurred(3.5, () => {
+      ctx.lineCap = 'round';
+      ctx.lineWidth = width;
+      ctx.strokeStyle = high;
+      ctx.translate(0, -3);
+      ctx.stroke(path);
+      ctx.translate(0, 3);
+      ctx.strokeStyle = low;
+      ctx.stroke(path);
+    });
+  };
+  // drape from the armpits toward the chest, and one across the waist
+  fold(new Path2D('M66 128 Q86 150 92 178 M174 128 Q154 150 148 178'), 4, shade(0.3), shine(0.05));
+  fold(new Path2D('M84 212 Q122 226 160 206'), 4, shade(0.22), shine(0.05));
+  if (h.long) {
+    // the sleeves part from the body, with a bend at each elbow
+    fold(new Path2D('M186 138 L198 232 M54 138 L42 232'), 3, shade(0.35), shine(0));
+    fold(new Path2D('M196 168 Q206 176 214 168 M44 168 Q34 176 26 168'), 3, shade(0.28), shine(0.06));
+  } else {
+    fold(new Path2D('M52 106 Q60 100 66 92 M188 106 Q180 100 174 92'), 3, shade(0.3), shine(0.05));
+  }
+  // stitched hems
+  ctx.strokeStyle = shade(0.3);
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(60, 242); ctx.quadraticCurveTo(120, 250, 181, 242);
-  ctx.moveTo(26, 104); ctx.lineTo(200, 104);
+  ctx.moveTo(60, 245); ctx.quadraticCurveTo(120, 252, 181, 245);
+  if (h.long) { ctx.moveTo(17, 228); ctx.lineTo(40, 233); ctx.moveTo(223, 228); ctx.lineTo(200, 233); }
+  else { ctx.moveTo(28, 103); ctx.lineTo(48, 120); ctx.moveTo(212, 103); ctx.lineTo(192, 120); }
   ctx.stroke();
   ctx.restore();
   // inside of the back neck, then the rib collar
@@ -1224,7 +1259,7 @@ function shirtThumb(h) {
     for (let x = 0; x < TEE_W; x++) {
       const i = (y * TEE_W + x) * 4;
       if (d[i + 3] < 8) continue;
-      const n = ((x + (y >> 1)) % 2 ? 5 : -5) + rand() * 16;
+      const n = ((x + (y >> 1)) % 2 ? 2 : -2) + rand() * 7;
       d[i] += n; d[i + 1] += n; d[i + 2] += n;
     }
   }
@@ -1238,7 +1273,7 @@ function shirtThumb(h) {
   // rim light so the black tees separate from the dark card
   ctx.strokeStyle = 'rgba(255,255,255,.14)';
   ctx.lineWidth = 1.6;
-  ctx.stroke(SHIRT);
+  ctx.stroke(SHAPE);
   const url = c.toDataURL('image/png');
   if (h.img?.naturalWidth) h.thumb = url; // keep only the finished drawing
   return url;

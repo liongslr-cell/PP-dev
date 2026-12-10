@@ -230,8 +230,8 @@ export function createTunnel(canvas, section) {
     eventArt.visible = phase > 0.18;
     const posterOpacity = T.MathUtils.smoothstep(phase, 0.18, 0.33) * (1 - arrival);
     for (const poster of eventArt.children) poster.material.opacity = posterOpacity;
-    // The tunnel rises out of the dark the studio dive ends in.
-    const archiveOpacity = T.MathUtils.smoothstep(phase, 0, 0.14) * (1 - T.MathUtils.smoothstep(phase, 0.78, 1));
+    // The channel switch cuts straight into it, so the tunnel starts mostly lit, not from black.
+    const archiveOpacity = T.MathUtils.smoothstep(phase, -0.1, 0.06) * (1 - T.MathUtils.smoothstep(phase, 0.78, 1));
     wallMaterial.uniforms.intensity.value = archiveOpacity * 0.68;
     for (const projection of projections) projection.material.uniforms.intensity.value = archiveOpacity;
 

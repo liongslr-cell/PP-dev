@@ -465,7 +465,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   text-transform: inherit;
   cursor: pointer;
 }
-.battle-hint:hover, .battle-hint:focus-visible, .is-battle .battle-hint { color: var(--hot); outline: none; }
+.battle-hint:hover, .battle-hint:focus-visible, .is-battle .battle-hint:not(.mute-hint) { color: var(--hot); outline: none; }
 .battle-hint:hover b.keys { color: var(--hot); }
 
 .toast {
@@ -555,5 +555,4 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   text-transform: uppercase;
 }
 .room-link:hover, .room-link:focus-visible { color: #c5f04a; border-color: currentColor; }
-.enter-original, [data-room="after-hours"] .enter-after-hours { display: none; }
-[data-room="after-hours"] .enter-original { display: inline-block; }
+[data-room="after-hours"] .enter-after-hours { display: none; }

@@ -2,6 +2,7 @@ import { WebGLRenderer, PerspectiveCamera, ACESFilmicToneMapping, Euler, Quatern
 import { WebGLPathTracer } from 'three-gpu-pathtracer';
 import { makeScene, pose, PORTRAIT } from './scene.js';
 import { createTunnel } from './tunnel.js';
+import { createChannelSwitch } from './tvswitch.js';
 
 const root = document.documentElement;
 const canvas = document.querySelector('#study');
@@ -12,15 +13,16 @@ const status = document.querySelector('#status');
 const tip = document.querySelector('#hint');
 
 // The page scrolls through three stretches: the path-traced studio zooms toward the emblem,
-// the camera dives into the emblem until the frame is dark, then the rasterised photo tunnel
-// runs out to the event posters. Fractions of the whole scroll:
-const STUDIO_END = .24, DIVE_END = .36;
+// the camera dives into the emblem, then the rasterised photo tunnel runs out to the event
+// posters. The dive is cut at CUT, while the emblem is still lit, and an old-TV channel switch
+// carries it into the tunnel (DIVE_END is where the dive itself would go dark). Fractions of the whole scroll:
+const STUDIO_END = .24, DIVE_END = .36, CUT = STUDIO_END + (DIVE_END - STUDIO_END) * .55;
 function scrollFraction() {
   return MathUtils.clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight), 0, 1);
 }
 const studioPart = u => MathUtils.clamp(u / STUDIO_END, 0, 1);
 const divePart = u => MathUtils.clamp((u - STUDIO_END) / (DIVE_END - STUDIO_END), 0, 1);
-const tunnelPart = u => MathUtils.clamp((u - DIVE_END) / (1 - DIVE_END), 0, 1);
+const tunnelPart = u => MathUtils.clamp((u - CUT) / (1 - CUT), 0, 1);
 
 function still(message) {
   canvas.style.opacity = '0';
@@ -108,8 +110,8 @@ function start() {
     frame = 0;
     if (!active || document.hidden) return;
     const u = scrollFraction();
-    // Inside the emblem the studio is covered: stop tracing until the camera comes back out.
-    if (u >= DIVE_END) return;
+    // In the tunnel the studio is covered: stop tracing until the page scrolls back out.
+    if (u >= CUT) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w !== width || h !== height || u !== view || turned) {
       // Draw a whole small frame while scrolling or tumbling, then refine at full size.
@@ -219,10 +221,17 @@ function tunnelLoop(now) {
   tunnelFrame = requestAnimationFrame(tunnelLoop);
 }
 
+// Dropping out of the dive into the tunnel looks like an old TV switching channels.
+const channelSwitch = createChannelSwitch(eventSection,[tunnelCanvas,eventSection]);
 function updateStage() {
   const u = scrollFraction();
-  const stage = u < STUDIO_END ? 'studio' : u < DIVE_END ? 'dive' : 'tunnel';
-  if (root.dataset.stage !== stage) root.dataset.stage = stage;
+  const stage = u < STUDIO_END ? 'studio' : u < CUT ? 'dive' : 'tunnel';
+  const was = root.dataset.stage;
+  if (was !== stage) {
+    root.dataset.stage = stage;
+    if (stage === 'tunnel' && was) channelSwitch.play();
+    else if (was === 'tunnel') channelSwitch.stop();
+  }
   root.classList.toggle('arrived', tunnelPart(u) > .86);
   veil.style.opacity = stage === 'tunnel' ? 1 : MathUtils.smoothstep(divePart(u),.35,.9);
   if (u > .12) ensureTunnel();

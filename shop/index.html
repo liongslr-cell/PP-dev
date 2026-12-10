@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./shop.css?v=30" />
+    <link rel="stylesheet" href="./shop.css?v=32" />
     <script>
       // After Hours is the default room; ?room=original opens the first shop.
       if (new URLSearchParams(location.search).get('room') !== 'original') {
@@ -17,7 +17,7 @@
         document.title = 'After Hours · Pantha Supply';
         const sheet = document.createElement('link');
         sheet.rel = 'stylesheet';
-        sheet.href = './after-hours.css?v=6';
+        sheet.href = './after-hours.css?v=24';
         document.head.append(sheet);
       }
     </script>
@@ -37,11 +37,10 @@
     <header class="title-bar">
       <h1 class="title"><a href="../" aria-label="Pantha Supply, back to Pantha"><span>Pantha Supply</span></a></h1>
       <a class="room-link enter-after-hours" href="./">After hours</a>
-      <a class="room-link enter-original" href="?room=original">Original shop</a>
     </header>
 
     <main class="panel" id="panel">
-      <div class="box cards-box" id="cards" role="listbox" aria-label="Tees"></div>
+      <div class="box cards-box" id="cards" role="listbox" aria-label="Designs"></div>
 
       <div class="box menu-box">
         <ul class="menu" id="menu" role="listbox" aria-label="Customise"></ul>
@@ -60,8 +59,8 @@
 
     <div class="box model-box" id="model-box" role="group" aria-label="Choose player">
       <span class="model-label">Player</span>
-      <button class="pick" type="button" data-pick="0" aria-pressed="true">Him</button>
-      <button class="pick" type="button" data-pick="1" aria-pressed="false">Her</button>
+      <button class="pick" type="button" data-pick="0" aria-pressed="true"><span>Him</span></button>
+      <button class="pick" type="button" data-pick="1" aria-pressed="false"><span>Her</span></button>
     </div>
 
     <button class="box bag-btn" id="bag-btn" type="button" aria-label="Bag">
@@ -80,16 +79,16 @@
     </aside>
 
     <footer class="controls" id="controls">
-      <span><b>↑↓←→</b> = Select</span>
       <span><b>Drag</b> = Rotate</span>
+      <button class="battle-hint mute-hint keys" id="mute-btn" type="button" aria-pressed="false"><b>M</b><span class="eq"> = </span><span id="mute-label">Mute</span></button>
+      <button class="battle-hint" id="battle-btn" type="button"><b class="keys">B</b><b class="pad btn-y">Y</b><span class="eq"> = </span>Breakdance</button>
       <span class="keys"><b>Esc</b> = Back</span>
       <span class="pad"><b class="btn-b">B</b> = Back</span>
-      <button class="battle-hint" id="battle-btn" type="button"><b class="keys">B</b><b class="pad btn-y">Y</b><span class="eq"> = </span>Breakdance</button>
     </footer>
 
     <p class="toast" id="toast" role="status"></p>
     <div class="crt" aria-hidden="true"></div>
 
-    <script type="module" src="./shop.js?v=45"></script>
+    <script type="module" src="./shop.js?v=52"></script>
   </body>
 </html>
