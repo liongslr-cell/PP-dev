@@ -78,6 +78,10 @@ const $ = (id) => document.getElementById(id);
 const menuEl = $('menu');
 const bagEl = $('bag');
 const bagListEl = $('bag-list');
+const enquiryEl = $('enquiry');
+// Requests are emailed through Web3Forms (web3forms.com). Paste the access key it sends you
+// here; it is meant to sit in public page code. Empty = the form says it isn't connected yet.
+const ENQUIRY_KEY = '';
 
 // ---------------------------------------------------------------------------
 // Sound: short synthesized blips (no files)
@@ -197,7 +201,7 @@ for (const [el, id] of [[addBtn, 'add'], [bagBtn, 'bag'], [modelBox, 'model']]) 
     const pick = e.target.closest('[data-pick]');
     if (pick) { if (Number(pick.dataset.pick) !== state.model) { sfx.change(); setModel(Number(pick.dataset.pick)); } else renderMenu(); }
     else if (id === 'model') return; // only Him and Her switch; the PLAYER label and the gaps do nothing
-    else if (rows[index].action) rows[index].action();
+    else if (rows[index].action) rows[index].action(e);
     else change(Number(e.target.closest('[data-dir]')?.dataset.dir ?? 1));
   });
 }
@@ -262,7 +266,8 @@ function renderCards() {
 function move(d) {
   if (state.bagOpen) {
     const n = bagRows().length;
-    state.bagRow = wrap(state.bagRow + d, n);
+    // nothing selected (the mouse left the bag): the first press picks the first or last row
+    state.bagRow = state.bagRow < 0 ? (d > 0 ? 0 : n - 1) : wrap(state.bagRow + d, n);
     sfx.move();
     renderBag();
     return;
@@ -311,18 +316,31 @@ function bagRows() {
   const list = state.bag.map((entry, i) => {
     const h = ALL.find((x) => x.id === entry.id) ?? ALL[0];
     return {
-      label: `${h.name} ${h.colour}`, value: `${entry.size} · €${h.price}`,
+      // the product title as on the panel, a dot, the size; the price sits apart on the right
+      label: `${h.name} · ${h.colour} · ${entry.size}`, value: `€${h.price}`,
       action: () => { state.bag.splice(i, 1); saveBag(); sfx.back(); state.bagRow = Math.min(state.bagRow, bagRows().length - 1); renderBag(); renderMenu(); },
       hint: 'Remove',
     };
   });
-  if (state.bag.length) list.push({ label: 'Checkout', value: '→', action: checkout });
-  list.push({ label: 'Back', value: 'Esc', action: closeBag });
+  // the two actions sit in their own panel under the bag (see renderBag)
+  if (state.bag.length) list.push({ label: 'Request these pieces', value: '→', action: openEnquiry, button: 'request' });
+  list.push({ label: 'Back', value: 'Esc', action: closeBag, button: 'back' });
   return list;
 }
 
+// Like a website: the mouse highlight goes when the pointer leaves the bag's rows or buttons.
+// Keys and the gamepad bring the selection back (see move).
+for (const id of ['bag-list', 'bag-actions']) {
+  $(id).addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse' || !state.bagOpen || state.bagRow < 0) return;
+    state.bagRow = -1;
+    renderBag();
+  });
+}
 function renderBag() {
   bagListEl.innerHTML = '';
+  const actionsEl = $('bag-actions');
+  actionsEl.innerHTML = '';
   const list = bagRows();
   if (!state.bag.length) {
     const li = document.createElement('li');
@@ -331,14 +349,35 @@ function renderBag() {
     bagListEl.append(li);
   }
   list.forEach((row, i) => {
+    if (row.button) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `bag-action bag-${row.button}` + (i === state.bagRow ? ' is-active' : '');
+      button.innerHTML = '<span></span><span class="value"></span>';
+      button.firstChild.textContent = row.label;
+      button.lastChild.textContent = row.value;
+      button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && state.bagRow !== i) { state.bagRow = i; sfx.move(); renderBag(); } });
+      button.addEventListener('click', () => { state.bagRow = i; row.action(); });
+      // Back sits on the left, Request on the right
+      if (row.button === 'back') actionsEl.prepend(button); else actionsEl.append(button);
+      return;
+    }
     const li = document.createElement('li');
     li.className = i === state.bagRow ? 'is-active' : '';
     const label = document.createElement('span');
-    label.textContent = i === state.bagRow && row.hint ? `${row.label} · ${row.hint}` : row.label;
+    label.textContent = row.label;
     const value = document.createElement('span');
     value.className = 'value';
     value.textContent = row.value;
     li.append(label, value);
+    if (row.hint) {
+      // a grey cross instead of the word Remove; the whole row still removes the piece
+      const cross = document.createElement('span');
+      cross.className = 'bag-remove';
+      cross.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg>';
+      li.append(cross);
+      li.setAttribute('aria-label', `Remove ${row.label}, ${row.value}`);
+    }
     li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && state.bagRow !== i) { state.bagRow = i; sfx.move(); renderBag(); } });
     li.addEventListener('click', () => { state.bagRow = i; row.action(); });
     bagListEl.append(li);
@@ -347,9 +386,11 @@ function renderBag() {
   $('bag-total').innerHTML = `<span>Total</span><span>€${total}</span>`;
 }
 
-function openBag() {
+function openBag(e) {
   state.bagOpen = true;
-  state.bagRow = 0;
+  $('bag-note').textContent = "Nothing is sold online. Send a request with your details and we'll get back to you.";
+  // opened with a click or tap: nothing highlighted, like a website; with keys or a pad the first row is
+  state.bagRow = e?.detail > 0 ? -1 : 0;
   bagEl.hidden = false;
   sfx.accept();
   renderBag();
@@ -357,15 +398,87 @@ function openBag() {
 
 function closeBag() {
   state.bagOpen = false;
+  closeEnquiry(false);
   bagEl.hidden = true;
   sfx.back();
   renderMenu();
 }
 
-function checkout() {
+// Nothing is sold online: the bag becomes a request that is emailed to the shop.
+const enquiryOpen = () => state.bagOpen && !enquiryEl.hidden;
+
+function openEnquiry() {
   sfx.accept();
-  toast('Checkout goes here (Stripe or Shopify)');
+  $('bag-note').hidden = true;
+  bagListEl.hidden = true;
+  $('bag-actions').hidden = true;
+  enquiryEl.hidden = false;
+  $('enquiry-status').textContent = '';
+  enquiryEl.elements.name.focus();
 }
+
+function closeEnquiry(sound = true) {
+  if (enquiryEl.hidden) return;
+  if (sound) sfx.back();
+  enquiryEl.hidden = true;
+  bagListEl.hidden = false;
+  $('bag-actions').hidden = false;
+  $('bag-note').hidden = false;
+  document.activeElement?.blur();
+}
+
+$('enquiry-back').addEventListener('click', () => closeEnquiry());
+
+enquiryEl.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = enquiryEl.elements;
+  const status = $('enquiry-status');
+  const send = enquiryEl.querySelector('.enquiry-send');
+  if (!form.name.value.trim() || !form.email.checkValidity() || !form.email.value.trim()) {
+    status.textContent = 'Please add your name and a valid email.';
+    return;
+  }
+  if (!ENQUIRY_KEY) { status.textContent = "Requests aren't connected yet. Please try again soon."; return; }
+  const pieces = state.bag.map((entry) => {
+    const h = ALL.find((x) => x.id === entry.id) ?? ALL[0];
+    return `${h.name} ${h.colour} · ${entry.size}`;
+  });
+  send.disabled = true;
+  status.textContent = 'Sending…';
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: ENQUIRY_KEY,
+        subject: `Pantha Supply request: ${pieces.length} piece${pieces.length === 1 ? '' : 's'}`,
+        from_name: 'Pantha Supply',
+        botcheck: form.botcheck.checked,
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        'phone / instagram': form.contact.value.trim(),
+        country: form.country.value.trim(),
+        message: form.message.value.trim(),
+        pieces: pieces.join('\n'),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) throw new Error(data.message || res.status);
+    state.bag = [];
+    saveBag();
+    enquiryEl.reset();
+    closeEnquiry(false);
+    sfx.accept();
+    renderBag();
+    renderMenu();
+    $('bag-note').textContent = "Thanks! We got your request and will get back to you by email.";
+  } catch (err) {
+    console.error(err);
+    status.textContent = "That didn't go through. Please try again in a moment.";
+  } finally {
+    send.disabled = false;
+  }
+});
 
 let toastTimer;
 function toast(text) {
@@ -381,6 +494,8 @@ function toast(text) {
 // ---------------------------------------------------------------------------
 addEventListener('keydown', (e) => {
   const k = e.key;
+  // While the request form is open, keys type into it; only Esc leaves.
+  if (enquiryOpen()) { if (k === 'Escape') { closeEnquiry(); e.preventDefault(); } return; }
   if (battle.on) { endBattle(); e.preventDefault(); return; } // any key ends the battle
   if (k === 'b' || k === 'B') { startBattle(); e.preventDefault(); return; }
   if (k === 'm' || k === 'M') { toggleMute(); e.preventDefault(); return; }
@@ -397,7 +512,7 @@ addEventListener('gamepadconnected', () => document.documentElement.classList.ad
 addEventListener('gamepaddisconnected', () => document.documentElement.classList.remove('is-gamepad'));
 function pollGamepad(now) {
   const gp = [...(navigator.getGamepads?.() ?? [])].find(Boolean);
-  if (!gp) return;
+  if (!gp || enquiryOpen()) return;
   const ax = gp.axes[0] ?? 0;
   const ay = gp.axes[1] ?? 0;
   const input = {
@@ -502,6 +617,53 @@ function seeded(seed) {
 }
 
 let room;
+
+// Entrance: the room starts dark, the neon stutters on, then the ceiling lights flicker up.
+// Each light remembers its full value; tick() scales them until the entrance is over.
+const entrance = { start: 0, done: false, neon: 1, room: 1, surfaces: new Map(), emitters: new Map(), lights: new Map(), background: null };
+// A fluorescent tube striking: [share of the run, level], held until the next step.
+const STRIKE = [[0, 0], [0.06, 1], [0.12, 0], [0.3, 0], [0.34, 0.7], [0.4, 0.05], [0.55, 1], [0.6, 0.25], [0.68, 1]];
+function strike(e, from, length) {
+  if (e <= from) return 0;
+  const p = (e - from) / length;
+  if (p >= 1) return 1;
+  let level = 0;
+  for (const [at, value] of STRIKE) if (p >= at) level = value;
+  return level;
+}
+function rememberRoomLights() {
+  room.traverse((obj) => {
+    if (obj.isLight && obj !== bakedNeon) entrance.lights.set(obj, obj.intensity);
+    if (!obj.isMesh || !obj.material?.color) return;
+    const list = obj.userData.webEmissionStrength !== undefined ? entrance.emitters : entrance.surfaces;
+    list.set(obj.material, obj.material.color.clone());
+  });
+  entrance.background = scene.background.clone();
+  // the soft image-based light on the character has to come up with the room, or it glows in the dark
+  entrance.environment = scene.environmentIntensity;
+}
+function setEntrance(neon, lit) {
+  entrance.neon = neon;
+  entrance.room = lit;
+  for (const [material, base] of entrance.emitters) material.color.copy(base).multiplyScalar(neon);
+  for (const [material, base] of entrance.surfaces) material.color.copy(base).multiplyScalar(lit);
+  for (const [light, base] of entrance.lights) light.intensity = base * lit;
+  if (entrance.environment !== undefined) scene.environmentIntensity = entrance.environment * lit;
+  if (entrance.background) {
+    scene.background.copy(entrance.background).multiplyScalar(lit);
+    scene.fog.color.copy(scene.background);
+  }
+}
+function playEntrance(now) {
+  const e = (now - entrance.start) / 1000;
+  const smooth = (a, b) => THREE.MathUtils.smoothstep(e, a, b);
+  // reduced motion: the same order, faded instead of flickered
+  const neon = reduce.matches ? smooth(0.05, 0.4) : strike(e, 0.1, 0.55);
+  // the neon is on by ~0.65 s; the room holds dark for half a second before it flickers up
+  const lit = reduce.matches ? smooth(0.9, 1.5) : 0.03 + 0.97 * strike(e, 1.15, 0.6) * smooth(1.15, 1.8);
+  setEntrance(neon, lit);
+  if (e > 1.9) { setEntrance(1, 1); entrance.done = true; }
+}
 let mainPoster, neonSign;
 let bakedNeon;
 let bakedNeonIntensity = 0;
@@ -1314,9 +1476,12 @@ function tick(now) {
     active.mixer.update(dt);
     keepAboveFloor(active, dt);
   }
-  const flicker = noise1(t * 3, 11) > 0.55 ? 1.9 / 3.5 : 1;
+  if (!entrance.done) playEntrance(now);
+  const flicker = (noise1(t * 3, 11) > 0.55 ? 1.9 / 3.5 : 1) * entrance.neon;
   neonLight.intensity = 3.5 * flicker;
-  if (bakedNeon) bakedNeon.intensity = bakedNeonIntensity * flicker;
+  // the sign itself glows from the start, but its red spill on the character rises with the room,
+  // or the shirt and print light up on their own in the dark
+  if (bakedNeon) bakedNeon.intensity = bakedNeonIntensity * flicker * (0.04 + 0.96 * entrance.room);
 
   // zooming in also tilts the aim up toward the chest, where the print is
   zoom.value = THREE.MathUtils.damp(zoom.value, zoom.target, 8, dt);
@@ -1352,6 +1517,7 @@ async function start() {
       scene.add(room);
       scene.background.set('#111d20');
       scene.fog.color.copy(scene.background);
+      rememberRoomLights();
     } else {
       buildRoom();
     }
@@ -1365,6 +1531,8 @@ async function start() {
   renderMenu();
   // fetch the other model in the background so switching is instant
   setTimeout(() => MODELS.forEach((m) => loadModel(m).catch(console.error)), 1500);
+  entrance.start = performance.now();
+  setEntrance(0, 0.03);
   document.documentElement.classList.add('loaded');
   requestAnimationFrame(tick);
 }

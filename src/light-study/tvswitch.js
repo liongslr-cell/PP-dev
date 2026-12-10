@@ -14,7 +14,6 @@ export function createChannelSwitch(after, shaken) {
   canvas.setAttribute('aria-hidden', 'true');
   after.after(canvas);
   const ctx = canvas.getContext('2d');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let image = null, pixels = null, raf = 0, begin = 0, seed = 1;
   const random = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
 
@@ -50,11 +49,11 @@ export function createChannelSwitch(after, shaken) {
   function label(t) {
     const fade = t < OSD - 250 ? 1 : Math.max(0, (OSD - t) / 250);
     if (fade <= 0) return;
-    const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--banner')) || 58) / PIXEL;
+    const top = (document.querySelector('.supply-banner')?.offsetHeight || 58) / PIXEL;
     const size = Math.max(9, Math.round(canvas.width / 34));
     ctx.save();
     ctx.globalAlpha = fade;
-    ctx.font = `bold ${size}px ui-monospace, Consolas, monospace`;
+    ctx.font = `${size}px "VCR OSD Mono", ui-monospace, Consolas, monospace`;
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#000';
     ctx.fillText(CHANNEL, 8 + 1, top + 10 + 1);
@@ -94,7 +93,6 @@ export function createChannelSwitch(after, shaken) {
 
   return {
     play() {
-      if (reduced.matches) return;
       begin = performance.now();
       seed = (begin * 1000) | 1;
       if (!raf) raf = requestAnimationFrame(frame);

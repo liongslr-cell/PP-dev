@@ -14,7 +14,7 @@
   --rail: clamp(2.7rem, 3.75vw, 4.1rem);
 }
 #stage { filter: none; }
-.title-bar, .wardrobe-dock, .controls, .bag-btn, .bag-inner, .toast {
+.title-bar, .wardrobe-dock, .controls, .bag-btn, .bag-inner, .bag-actions, .toast {
   filter: var(--hud-filter);
 }
 @media (prefers-contrast: more), (forced-colors: active) {
@@ -34,6 +34,8 @@
   text-shadow: 0 -1px 1px #e1ded64d, 0 1px 2px #282d3e;
 }
 .title a { top: .16em; }
+/* the bag title is lettered like Pantha Supply: soft grey with a soft shadow, not white with a hard one */
+.bag-title { color: #c4c9c8; text-shadow: 0 -1px 1px #e1ded64d, 0 1px 2px #282d3e; filter: drop-shadow(1px 2px 1px #111820); }
 .room-link { margin: 0; border: 0; border-left: 1px solid #687077; background: none; color: var(--mute); font-size: .85rem; }
 .room-link:hover, .room-link:focus-visible { color: var(--hot); }
 .box { border: 1px solid #66727d; border-radius: 3px; box-shadow: var(--bevel); backdrop-filter: none; }
@@ -133,7 +135,7 @@
   text-shadow: var(--shadow);
 }
 .controls b { color: #cfb793; }
-.bag-btn, .bag-inner { background: linear-gradient(140deg,#343c47f7,#202732f7); }
+.bag-btn, .bag-inner, .bag-actions { background: linear-gradient(140deg,#343c47f7,#202732f7); }
 .bag-btn { bottom: clamp(.8rem, 3vh, 1.65rem); }
 .bag-count, .bag-btn.has-items .bag-count { color: #dfc5a2; background: #21262c; }
 .bag-total { border-color: #717883; }

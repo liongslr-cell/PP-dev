@@ -16,7 +16,7 @@ const tip = document.querySelector('#hint');
 // the camera dives into the emblem, then the rasterised photo tunnel runs out to the event
 // posters. The dive is cut at CUT, while the emblem is still lit, and an old-TV channel switch
 // carries it into the tunnel (DIVE_END is where the dive itself would go dark). Fractions of the whole scroll:
-const STUDIO_END = .24, DIVE_END = .36, CUT = STUDIO_END + (DIVE_END - STUDIO_END) * .55;
+const STUDIO_END = .29, DIVE_END = .436, CUT = STUDIO_END + (DIVE_END - STUDIO_END) * .55;
 function scrollFraction() {
   return MathUtils.clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight), 0, 1);
 }
@@ -179,6 +179,7 @@ function start() {
     drag = {id:e.pointerId,x:e.clientX,y:e.clientY};
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('dragging');
+    tip.classList.add('seen');
   });
   canvas.addEventListener('pointermove',e => {
     if (!drag || e.pointerId !== drag.id) return;

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./shop.css?v=34" />
+    <link rel="stylesheet" href="./shop.css?v=42" />
     <script>
       // After Hours is the default room; ?room=original opens the first shop.
       if (new URLSearchParams(location.search).get('room') !== 'original') {
@@ -17,7 +17,7 @@
         document.title = 'After Hours · Pantha Supply';
         const sheet = document.createElement('link');
         sheet.rel = 'stylesheet';
-        sheet.href = './after-hours.css?v=30';
+        sheet.href = './after-hours.css?v=32';
         document.head.append(sheet);
       }
     </script>
@@ -70,11 +70,28 @@
     </button>
 
     <aside class="bag" id="bag" hidden aria-label="Bag">
+      <div class="bag-stack">
       <div class="box bag-inner">
         <h2 class="bag-title">Bag</h2>
         <ul class="menu bag-list" id="bag-list"></ul>
         <p class="bag-total" id="bag-total"></p>
-        <p class="bag-note">Prototype: checkout isn't connected yet.</p>
+        <p class="bag-note" id="bag-note">Nothing is sold online. Send a request with your details and we'll get back to you.</p>
+        <form class="enquiry" id="enquiry" hidden novalidate>
+          <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+          <label>Phone or Instagram <i>optional</i><input name="contact" maxlength="120"></label>
+          <label>Country <i>optional</i><input name="country" autocomplete="country-name" maxlength="80"></label>
+          <label>Message <i>optional</i><textarea name="message" rows="2" maxlength="1000"></textarea></label>
+          <input class="enquiry-trap" type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true">
+          <p class="enquiry-privacy">We only use these details to answer your request. <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+          <p class="enquiry-status" id="enquiry-status" role="status"></p>
+          <div class="enquiry-actions">
+            <button type="button" class="enquiry-back" id="enquiry-back">Back</button>
+            <button type="submit" class="enquiry-send">Send request</button>
+          </div>
+        </form>
+      </div>
+      <div class="box bag-actions" id="bag-actions"></div>
       </div>
     </aside>
 
@@ -89,6 +106,6 @@
     <p class="toast" id="toast" role="status"></p>
     <div class="crt" aria-hidden="true"></div>
 
-    <script type="module" src="./shop.js?v=54"></script>
+    <script type="module" src="./shop.js?v=66"></script>
   </body>
 </html>

@@ -59,7 +59,9 @@ export function createTunnel(canvas, section) {
   });
   const wall = new T.Mesh(new T.CylinderGeometry(tubeRadius, tubeRadius, tubeLength, 64, 1, true), wallMaterial);
   wall.rotation.x = Math.PI / 2;
-  wall.position.z = -25;
+  // The wall is modelled 42 long; squeezed to the shorter run, from the mouth (z -4) to -38.
+  wall.scale.y = 34 / 42;
+  wall.position.z = -4 - 17;
   wall.renderOrder = -1;
   archive.add(wall);
   const projections = [];
@@ -88,7 +90,7 @@ export function createTunnel(canvas, section) {
             float mask = smoothstep(0.0, 0.16, edge.x) * smoothstep(0.0, 0.20, edge.y);
             float haze = exp(-max(distanceFromEye, 0.0) * 0.024);
             vec3 color = texture2D(image, imageUV).rgb * vec3(0.98, 0.93, 1.0);
-            gl_FragColor = vec4(color, mask * intensity * haze);
+            gl_FragColor = vec4(color, mask * intensity * haze * 0.72);
             #include <colorspace_fragment>
           }`,
         transparent: true, side: T.DoubleSide, depthWrite: false,
@@ -109,7 +111,8 @@ export function createTunnel(canvas, section) {
         uv.setXY(i, side < 0 ? v : 1 - v, 1 - u);
       }
       const projection = new T.Mesh(geometry, material);
-      projection.position.z = -9 - row * 7.3 - (side > 0 ? 1.8 : 0);
+      // Rows sit closer than the photos are long, so neighbours overlap a little.
+      projection.position.z = -9 - row * 5.5 - (side > 0 ? 1.4 : 0);
       projection.scale.y = archive.scale.x;
       archive.add(projection);
       projections.push(projection);
@@ -119,7 +122,7 @@ export function createTunnel(canvas, section) {
   // Two WebGL posters at the end of the tunnel land exactly on the HTML artwork, which stays
   // invisible: the posters are never swapped, only the text and buttons fade in around them.
   const eventArt = new T.Group();
-  eventArt.position.z = -52;
+  eventArt.position.z = -44;
   scene.add(eventArt);
   let posterImages = [];
   function alignPosters() {
@@ -229,7 +232,7 @@ export function createTunnel(canvas, section) {
     previousPhase = phase;
     speed = motion.matches ? 0 : T.MathUtils.damp(speed, Math.min(velocity * 1.25, 1.5), 15, delta);
 
-    camera.position.z = T.MathUtils.lerp(6, -42, phase);
+    camera.position.z = T.MathUtils.lerp(6, -34, phase);
     const arrival = T.MathUtils.smoothstep(phase, 0.88, 1);
     section.classList.toggle('is-arriving', arrival > 0);
     section.style.opacity = arrival;

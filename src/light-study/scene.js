@@ -57,7 +57,7 @@ export const PORTRAIT = .8;
 const DESK_PIVOT = [0,1.30,.20]; // middle of the emblem in the desktop layout
 const LAYOUTS = {
   wide: {scale:1, forward:0, textZ:0, lift:0, distance:14, centerY:2.18, eye:-.93, halfWidth:7.99, lightScale:.6, sweep:[-4.5,4], closeY:null, closeScale:1},
-  tall: {scale:4.5, forward:-1.9, textZ:3, lift:1.5, distance:6.5, centerY:3.8, eye:.6, halfWidth:8.7, lightScale:2.5, sweep:[-11,7], closeY:5.81, closeScale:2.5}
+  tall: {scale:4.5, forward:-1.9, textZ:3, lift:1.5, distance:6.5, centerY:5.6, eye:-2.2, halfWidth:8.7, lightScale:2.5, sweep:[-11,7], closeY:5.81, closeScale:2.5}
 };
 
 export function makeScene(portrait = false) {
@@ -92,7 +92,7 @@ export function makeScene(portrait = false) {
   profile.push([120,bendStart-radius]);
   const positions=[], indices=[];
   for(const [i,[y,z]] of profile.entries()) {
-    for (const x of [-45,45]) positions.push(x,y,z);
+    for (const x of [-75,95]) positions.push(x,y,z);
     if(i) { const j=i*2; indices.push(j-2,j-1,j,j,j-1,j+1); }
   }
   const sweep=new T.BufferGeometry();
@@ -108,7 +108,8 @@ export function makeScene(portrait = false) {
     scene.add(light); return light;
   }
   const key = softbox(11,3.8,4.6,[-7.3,6.6,4.8],[-1.5,2,0]);
-  const fill = softbox(.8,3.5,4.2,[8.6,4.2,3.8],[1,2,0]);
+  // The right light: a broad panel aimed at the right half, so its pool stays on the right.
+  const fill = softbox(.35,6,7,[9.5,4.5,4.5],[4,1.5,0]);
   return {scene,key,fill,pivot,frame};
 }
 
