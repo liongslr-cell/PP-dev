@@ -98,7 +98,7 @@ function recordCarton(parent, cardboard, canvasTexture, seeded) {
       ctx.stroke();
     }
     ctx.fillStyle = '#b3a68e';
-    ctx.font = 'bold 12px Oswald, sans-serif';
+    ctx.font = '800 11px Benzin, "Arial Black", sans-serif';
     ctx.fillText('PANTHA PIT', 12, 21);
     ctx.fillStyle = '#ae5844';
     ctx.fillRect(12, 28, 38, 4);

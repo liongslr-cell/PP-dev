@@ -14,9 +14,11 @@
   --rail: clamp(2.7rem, 3.75vw, 4.1rem);
 }
 #stage { filter: none; }
-.title-bar, .wardrobe-dock, .controls, .bag-btn, .bag-inner, .bag-actions, .toast {
+.title-bar, .wardrobe-dock, .controls, .bag-btn {
   filter: var(--hud-filter);
 }
+/* The bag, its buttons, the request form and the pop-up messages are read up close:
+   they stay crisp, the same on desktop and phones. */
 @media (prefers-contrast: more), (forced-colors: active) {
   :root { --hud-filter: none; }
 }
@@ -49,20 +51,20 @@
   width: auto; min-width: 0; max-height: inherit; overflow-y: auto;
   padding: clamp(.45rem, 1vh, .8rem);
   background: repeating-linear-gradient(0deg,#78828b08 0 1px,transparent 1px 3px), linear-gradient(135deg,#303641f2,#171d25e8 70%);
-  border: 2px solid #68737d; border-radius: 3px 3px 15px 8px; box-shadow: var(--bevel);
+  border: 2px solid #68737d; border-radius: 3px 3px 8px 8px; box-shadow: var(--bevel);
   scrollbar-width: thin; scrollbar-color: #70787d #293039;
 }
 .panel > .box { margin: 0; flex-shrink: 0; }
 .panel .item-card {
-  display: block; order: -1; padding: .38rem .5rem .45rem;
+  display: block; order: -1; padding: .5rem .5rem .33rem;
   background: linear-gradient(100deg,#191c26db,#353b46ae);
-  border: 0; border-bottom: 1px solid #6b747e; box-shadow: none; border-radius: 0 9px 0 0;
+  border: 0; border-bottom: 1px solid #6b747e; box-shadow: none; border-radius: 0 3px 0 0;
 }
 .item-top { gap: .4rem; }
 .item-name, .item-price { font-size: clamp(1rem, 2.6vh, 1.55rem); color: var(--ink); }
-.item-name { font-style: italic; letter-spacing: .035em; color: #e9cc92; }
-.item-price { color: #d3b797; }
-.item-blurb { margin: .25rem 0 0; color: var(--mute); }
+.item-name { font-family: Benzin, "Arial Black", sans-serif; font-weight: 800; font-style: italic; letter-spacing: .03em; color: #e9cc92; line-height: 1.2; }
+.item-price { color: #d3b797; font-style: italic; } /* slanted like the title */
+.item-blurb { margin: .12rem 0 0; color: var(--mute); letter-spacing: .06em; }
 .cards-box, .cards-box.is-active { padding: .22rem; border: 1px solid #191e26; background: #10161ac4; gap: .3rem; box-shadow: 0 1px 0 #74808a7a; }
 .card {
   aspect-ratio: .8; overflow: hidden; border: 1px solid #58616a; border-radius: 2px;
@@ -70,7 +72,7 @@
   box-shadow: inset 1px 1px 2px #15181f; filter: none;
 }
 .card img { top: 6%; height: 92%; }
-.card .tag { top: .45rem; right: .5rem; }
+.card .tag { top: .56rem; right: .55rem; font-style: italic; }
 .card .tag, .card .badge, .item-blurb { font-weight: 600; text-shadow: var(--shadow); }
 .card .badge { color: #bac0c0; }
 .card.is-on, .cards-box.is-active .card.is-on {
@@ -90,14 +92,14 @@
 }
 .size-meter .lit { background: radial-gradient(circle at 35% 30%, #e8c68a, #a78048 62%, #584c39); }
 .panel .add-box {
-  padding: .53rem; border-color: #868789; color: #e0d1b3; letter-spacing: .09em;
+  padding: .53rem; border-color: #868789; color: #e0d1b3; letter-spacing: .03em;
   background: linear-gradient(#575a60,#3b4048 48%,#343944 50%,#464a53);
 }
 .panel .add-box:hover, .panel .add-box.is-active { color: #f0d195; border-color: var(--hot); }
 .wardrobe-dock .model-box {
   position: static; width: auto; height: auto; padding: .22rem;
   display: flex; align-items: stretch; gap: .25rem;
-  border-radius: 8px 15px 3px 3px; border: 1px solid #78838b;
+  border-radius: 8px 8px 3px 3px; border: 1px solid #78838b;
   background: repeating-linear-gradient(165deg,transparent 0 3px,#22283710 3px 4px),var(--metal);
 }
 .wardrobe-dock .model-box { cursor: default; }
@@ -131,6 +133,7 @@
 .controls {
   left: 50%; right: auto; bottom: clamp(.8rem, 3vh, 1.65rem); transform: translateX(-50%); width: max-content;
   max-width: 74vw; padding: .45rem 1rem; gap: .3rem 1rem;
+  font-size: clamp(.7rem, 1.6vh, .85rem); letter-spacing: .06em; /* Benzin runs wide */
   background: none; border: 0; color: var(--ink); opacity: .62; /* bare, faint hints */
   text-shadow: var(--shadow);
 }
@@ -142,7 +145,6 @@
 :where(button,a):focus-visible { outline: 2px solid #edc88c; outline-offset: -2px; }
 @media (max-width: 760px) {
   :root { --hud-softness: .3px; }
-  .bag-inner, .bag-actions { filter: none; } /* the bag is read up close on a phone: keep it crisp */
   .title-bar { left: .55rem; gap: .45rem; padding: .45rem .55rem .55rem; }
   .title { font-size: min(5.5vw, 1.7rem); }
   .title a { top: .235em; }
@@ -154,11 +156,14 @@
   .wardrobe-dock .model-box .pick { font-size: .84rem; padding: .14rem .8rem; }
   .wardrobe-dock .model-box .pick > span { top: .21em; }
   .card { aspect-ratio: .8; }
-  .card .tag { top: .2rem; right: .22rem; }
+  .card .tag { top: .28rem; right: .26rem; font-size: .6rem; }
   .item-blurb { display: none; }
   .item-name, .item-price { font-size: 1rem; }
-  .panel .item-card, .menu-box { padding: .24rem; }
-  .menu-box li { font-size: .94rem; }
+  .item-price { font-size: .82rem; }
+  .menu-box { padding: .24rem; }
+  .panel .item-card { padding: .38rem .3rem .32rem; } /* a little more room under the title */
+  .menu-box li { font-size: .74rem; letter-spacing: 0; }
+  .panel .add-box { font-size: .82rem; letter-spacing: 0; white-space: nowrap; }
   .menu-box .arrow { width: 1em; }
   .size-meter { display: none; }
   .controls { padding: .5rem .8rem; }
@@ -168,7 +173,7 @@
    to the capitals, do that and drop the nudges: the text then centres in its box everywhere. */
 @supports (text-box: trim-both cap alphabetic) {
   .title, .model-box .model-label, .wardrobe-dock .model-box .pick,
-  .menu-box li span:not(.size-meter), .menu-box .arrow, .add-box, .bag-count, .item-name, .tag {
+  .menu-box li span:not(.size-meter), .menu-box .arrow, .add-box, .bag-count, .bag-label, .item-name, .tag {
     text-box: trim-both cap alphabetic;
   }
   .title a, .model-box .model-label, .wardrobe-dock .model-box .pick > span { top: 0 !important; }

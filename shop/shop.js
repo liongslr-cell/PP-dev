@@ -13,7 +13,7 @@ const GARMENTS = [
 // Each design is a cut-out PNG: `onDark` for the black tee, `onLight` (white ink turned
 // black, the red kept) for the white longsleeve. printW is the chest print width in metres.
 const DESIGNS = [
-  { id: 'panthapit', name: 'PanthaPit', what: 'the PanthaPit logo', onDark: 'panthapit.png', onLight: 'panthapit-dark.png', printW: 0.24 },
+  { id: 'panthapit', name: 'PP', what: 'the PanthaPit logo', onDark: 'panthapit.png', onLight: 'panthapit-dark.png', printW: 0.24 },
   { id: 'dg', name: 'D&G', what: 'the red D&G print', onDark: 'dg.png', onLight: 'dg.png', printW: 0.27 },
   { id: 'peak', name: 'Peak', what: 'the Panthapit mountain and stars', onDark: 'peak.png', onLight: 'peak-dark.png', printW: 0.25 },
 ];
@@ -128,6 +128,25 @@ const OWN_UI = { hoodie: 'cards', add: 'add-btn', model: 'model-box', bag: 'bag-
 
 function wrap(i, n) { return (i % n + n) % n; }
 
+// Hover only moves the highlight: rebuilding the rows under the mouse swapped out the very
+// element about to be clicked, so the first click after moving onto a row (an arrow, a card) was lost.
+function hoverRow(i) {
+  state.row = i;
+  sfx.move();
+  for (const li of menuEl.children) {
+    const on = Number(li.dataset.row) === i;
+    li.classList.toggle('is-active', on);
+    li.setAttribute('aria-selected', on);
+  }
+  cardsEl.classList.toggle('is-active', i === hoodieRow());
+  renderButtons();
+}
+function hoverBagRow(i) {
+  state.bagRow = i;
+  sfx.move();
+  for (const el of document.querySelectorAll('[data-bag-row]')) el.classList.toggle('is-active', Number(el.dataset.bagRow) === i);
+}
+
 function renderMenu() {
   menuEl.innerHTML = '';
   renderCards();
@@ -137,6 +156,7 @@ function renderMenu() {
     const li = document.createElement('li');
     li.setAttribute('role', 'option');
     li.className = (i === state.row ? 'is-active ' : '') + (row.step ? 'has-value' : '');
+    li.dataset.row = i;
     li.setAttribute('aria-selected', i === state.row);
     const label = document.createElement('span');
     label.textContent = row.badge ? `${row.label} (${row.badge()})` : row.label;
@@ -162,7 +182,7 @@ function renderMenu() {
       value.append(prev, text, next);
       li.append(value);
     }
-    li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && state.row !== i) { state.row = i; sfx.move(); renderMenu(); } });
+    li.addEventListener('pointerenter', (e) => { if (mouseLed(e) && state.row !== i) hoverRow(i); });
     li.addEventListener('click', () => { state.row = i; accept(); });
     menuEl.append(li);
   });
@@ -195,7 +215,7 @@ function renderButtons() {
 for (const [el, id] of [[addBtn, 'add'], [bagBtn, 'bag'], [modelBox, 'model']]) {
   const index = rows.findIndex((r) => r.id === id);
   el.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse' && state.row !== index && !state.bagOpen) { state.row = index; sfx.move(); renderMenu(); }
+    if (mouseLed(e) && state.row !== index && !state.bagOpen) hoverRow(index);
   });
   el.addEventListener('click', (e) => {
     state.row = index;
@@ -211,7 +231,7 @@ function arrowButton(char, dir, rowIndex) {
   const b = document.createElement('button');
   b.className = 'arrow';
   b.type = 'button';
-  b.textContent = char;
+  b.dataset.arrow = dir < 0 ? 'prev' : 'next'; // drawn in CSS, so it centres on the text (Benzin has no ◂ ▸)
   b.setAttribute('aria-label', dir < 0 ? 'Previous' : 'Next');
   b.addEventListener('click', (e) => { e.stopPropagation(); state.row = rowIndex; change(dir); });
   return b;
@@ -253,7 +273,7 @@ function renderCards() {
       card.append(badge);
     }
     card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse' && state.row !== hoodieRow()) { state.row = hoodieRow(); sfx.move(); renderMenu(); }
+      if (mouseLed(e) && state.row !== hoodieRow()) hoverRow(hoodieRow());
     });
     card.addEventListener('click', () => {
       state.row = hoodieRow();
@@ -279,7 +299,14 @@ function move(d) {
 }
 
 function change(d) {
-  if (state.bagOpen) return;
+  if (state.bagOpen) {
+    // Back (left) and Request (right) sit side by side: left / right step between them
+    const list = bagRows();
+    if (!list[state.bagRow]?.button) return;
+    const to = list.findIndex((r) => r.button === (d < 0 ? 'back' : 'request'));
+    if (to >= 0 && to !== state.bagRow) { state.bagRow = to; sfx.move(); renderBag(); }
+    return;
+  }
   const row = rows[state.row];
   if (!row.step) return;
   row.step(d);
@@ -354,10 +381,11 @@ function renderBag() {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `bag-action bag-${row.button}` + (i === state.bagRow ? ' is-active' : '');
+      button.dataset.bagRow = i;
       button.innerHTML = '<span></span><span class="value"></span>';
       button.firstChild.textContent = row.label;
       button.lastChild.textContent = row.value;
-      button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && state.bagRow !== i) { state.bagRow = i; sfx.move(); renderBag(); } });
+      button.addEventListener('pointerenter', (e) => { if (mouseLed(e) && state.bagRow !== i) hoverBagRow(i); });
       button.addEventListener('click', () => { state.bagRow = i; row.action(); });
       // Back sits on the left, Request on the right
       if (row.button === 'back') actionsEl.prepend(button); else actionsEl.append(button);
@@ -365,6 +393,7 @@ function renderBag() {
     }
     const li = document.createElement('li');
     li.className = i === state.bagRow ? 'is-active' : '';
+    li.dataset.bagRow = i;
     const label = document.createElement('span');
     label.textContent = row.label;
     const value = document.createElement('span');
@@ -379,7 +408,7 @@ function renderBag() {
       li.append(cross);
       li.setAttribute('aria-label', `Remove ${row.label}, ${row.value}`);
     }
-    li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && state.bagRow !== i) { state.bagRow = i; sfx.move(); renderBag(); } });
+    li.addEventListener('pointerenter', (e) => { if (mouseLed(e) && state.bagRow !== i) hoverBagRow(i); });
     li.addEventListener('click', () => { state.bagRow = i; row.action(); });
     bagListEl.append(li);
   });
@@ -490,11 +519,20 @@ function toast(text) {
   toastTimer = setTimeout(() => el.classList.remove('is-on'), 1800);
 }
 
+// The menus re-render on every step, and the browser then fires pointerenter on the new rows
+// under a mouse that is just resting there, which snapped the selection back to that row.
+// So a pointerenter at the spot where the mouse was at the last key or pad press is ignored.
+let mouseX = NaN, mouseY = NaN, keyX = NaN, keyY = NaN;
+for (const type of ['pointermove', 'pointerover', 'pointerdown']) addEventListener(type, (e) => { if (e.pointerType === 'mouse') { mouseX = e.clientX; mouseY = e.clientY; } }, { passive: true, capture: true });
+function keyPressed() { keyX = mouseX; keyY = mouseY; }
+function mouseLed(e) { return e.pointerType === 'mouse' && !(Math.abs(e.clientX - keyX) < 2 && Math.abs(e.clientY - keyY) < 2); }
+
 // ---------------------------------------------------------------------------
 // Input: keyboard, gamepad
 // ---------------------------------------------------------------------------
 addEventListener('keydown', (e) => {
   const k = e.key;
+  keyPressed();
   // While the request form is open, keys type into it; only Esc leaves.
   if (enquiryOpen()) { if (k === 'Escape') { closeEnquiry(); e.preventDefault(); } return; }
   if (battle.on) { endBattle(); e.preventDefault(); return; } // any key ends the battle
@@ -528,6 +566,7 @@ function pollGamepad(now) {
   const fire = { up: () => move(-1), down: () => move(1), left: () => change(-1), right: () => change(1), a: accept, b: back, y: startBattle };
   for (const key in input) {
     if (input[key]) {
+      keyPressed();
       const repeat = key === 'a' || key === 'b' || key === 'y' ? Infinity : 160;
       if (!pad.held[key]) {
         if (battle.on) endBattle(); // any button ends the battle
@@ -993,7 +1032,9 @@ function patchHoodieMaterial(material) {
           // fabric shading from the original navy texture, kept as a brightness ratio
           vec3 srgb = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
           float l = dot(srgb, vec3(0.2126, 0.7152, 0.0722));
-          float detail = mix(1.0, clamp(l / 0.078, 0.35, 1.8), 0.75);
+          // capped low on the bright side: the original texture has a light mesh panel across the
+          // chest and back yoke, which read as a shiny patch; the dark folds and seams still shade
+          float detail = mix(1.0, clamp(l / 0.078, 0.35, 1.04), 0.75);
           vec3 fabric = hoodieColor * detail;
           vec4 print = texture2D(hoodiePrint, vMapUv);
           fabric = mix(fabric, print.rgb * mix(1.0, detail, 0.5), print.a);
