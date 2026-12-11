@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free fonts to replace Benzin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Mona+Sans:wdth,wght@75..125,200..900&family=Hubot+Sans:wdth,wght@75..125,200..900&family=Anybody:wdth,wght@50..150,100..900&family=Unbounded:wght@200..900&display=swap">
+<style>
+  /* the current font, for reference (local preview only; not licensed for the web) */
+  @font-face { font-family: BenzinRef; src: url(../../Benzin-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: BenzinRef; src: url(../../Benzin-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: BenzinRef; src: url(../../Benzin-Semibold.ttf); font-weight: 600; }
+
+  :root { --ink: #bfc4c6; --gold: #e9cc92; --price: #d3b797; --mute: #8f979d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0c1014; color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  header { padding: 24px 28px 8px; }
+  header h1 { margin: 0 0 6px; font: 600 20px/1.2 system-ui, sans-serif; color: #fff; }
+  header p { margin: 0; color: var(--mute); max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 22px; padding: 20px 28px 40px; }
+
+  .card { border: 1px solid #2b333c; border-radius: 6px; overflow: hidden; background: linear-gradient(160deg, #1a2129, #10151b); }
+  .name { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; font: 600 13px/1.3 system-ui, sans-serif; color: #fff; border-bottom: 1px solid #2b333c; }
+  .name small { color: var(--mute); font-weight: 400; }
+
+  /* everything below is set in the card's font: --f family, --w width */
+  .demo { font-family: var(--f); font-stretch: var(--w, 100%); }
+  .banner { background: #fff; color: #000; font-weight: 800; font-size: 25px; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; padding: 9px 0 8px; }
+  .banner span { padding-left: 14px; }
+  .body { padding: 14px; display: grid; gap: 10px; }
+  .title { justify-self: start; padding: 6px 10px 5px; background: linear-gradient(#4b555f, #323a43); border: 1px solid #606d77; border-radius: 2px; font-weight: 800; font-style: italic; font-size: 26px; text-transform: uppercase; color: #c9ced1; text-shadow: 0 2px 0 #0008; }
+  .panel { border: 2px solid #68737d; border-radius: 3px 3px 8px 8px; background: #222932; padding: 8px; display: grid; gap: 8px; }
+  .item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 9px 6px; background: #2e3640; }
+  .item b { font-weight: 800; font-style: italic; font-size: 19px; letter-spacing: .03em; text-transform: uppercase; color: var(--gold); line-height: 1.2; }
+  .item i { font-weight: 800; font-size: 17px; color: var(--price); }
+  .desc { margin: -4px 9px 0; font-weight: 600; font-size: 11.5px; letter-spacing: .06em; color: var(--mute); }
+  .menu { display: grid; gap: 2px; }
+  .menu div { display: flex; justify-content: space-between; padding: 6px 9px; font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+  .menu div:first-child { color: var(--gold); background: #ffffff0d; }
+  .add { text-align: center; padding: 8px; border: 1px solid #868789; font-weight: 700; font-size: 15px; letter-spacing: .03em; text-transform: uppercase; color: #e0d1b3; background: #3a424c; }
+  .bag { display: grid; gap: 0; padding: 4px 0; border-top: 1px solid #2b333c; }
+  .bag div { display: flex; justify-content: space-between; padding: 6px 4px; font-weight: 600; font-size: 14px; text-transform: uppercase; }
+  .bag div span:last-child { color: var(--ink); }
+  .bag .total { border-top: 1px solid #d8261c99; margin-top: 4px; padding-top: 8px; font-size: 16px; }
+  .bag .note { font-weight: 500; font-size: 11.5px; color: var(--mute); text-transform: none; display: block; }
+  .foot { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; }
+  .hints { font-weight: 700; font-size: 11px; letter-spacing: .06em; color: #8f979dcc; }
+  .tickets { font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+  .abc { padding: 12px 14px 14px; border-top: 1px solid #2b333c; font-weight: 800; font-size: 22px; line-height: 1.2; color: #fff; }
+  .abc span { display: block; font-weight: 600; font-size: 14px; color: var(--mute); margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Free fonts to replace Benzin</h1>
+  <p>Each card sets the site's real labels in one font. All except the first are free under the SIL Open Font License, which allows use on a website. The first card is Benzin as it is now, for reference.</p>
+</header>
+<main class="grid" id="grid"></main>
+<template id="tpl">
+  <section class="card">
+    <div class="name"><span class="n"></span><small class="s"></small></div>
+    <div class="demo">
+      <div class="banner"><span>Check the supply →</span><span>Check the supply →</span></div>
+      <div class="body">
+        <div class="title">Pantha Supply</div>
+        <div class="panel">
+          <div class="item"><b>PP Tee · Black</b><i>€35</i></div>
+          <div class="desc">Black tee with the PanthaPit logo on the chest.</div>
+          <div class="menu"><div><span>Size</span><span>◂ M ▸</span></div><div><span>View</span><span>◂ Front ▸</span></div></div>
+          <div class="add">Add to bag</div>
+        </div>
+        <div class="bag">
+          <div><span>Peak Longsleeve · White · M</span><span>€40 ✕</span></div>
+          <div><span>D&amp;G Tee · Black · L</span><span>€35 ✕</span></div>
+          <div class="total"><span>Total</span><span>€75</span></div>
+          <div class="note">Nothing is for sale. Send a request with your details and we'll get back to you.</div>
+        </div>
+        <div class="foot"><span class="hints">Drag = Rotate · M = Mute · B = Breakdance · Esc = Back</span><span class="tickets">Get tickets</span></div>
+      </div>
+      <div class="abc">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 €&amp;<span>abcdefghijklmnopqrstuvwxyz — the quick brown fox jumps over the lazy dog</span></div>
+    </div>
+  </section>
+</template>
+<script>
+  const FONTS = [
+    ['Benzin (now)', 'BenzinRef', '100%', 'reference only · not licensed for the web'],
+    ['Archivo Expanded', 'Archivo', '125%', 'OFL · widths 62–125 · weights 100–900'],
+    ['Archivo (normal width)', 'Archivo', '100%', 'OFL · same family, regular width'],
+    ['Mona Sans Expanded', 'Mona Sans', '125%', 'OFL · GitHub · widths 75–125 · weights 200–900'],
+    ['Hubot Sans Expanded', 'Hubot Sans', '125%', 'OFL · GitHub · widths 75–125 · weights 200–900'],
+    ['Anybody Expanded', 'Anybody', '130%', 'OFL · widths 50–150 · weights 100–900'],
+    ['Unbounded', 'Unbounded', '100%', 'OFL · weights 200–900'],
+  ];
+  const grid = document.getElementById('grid'), tpl = document.getElementById('tpl');
+  for (const [label, family, width, sub] of FONTS) {
+    const card = tpl.content.firstElementChild.cloneNode(true);
+    card.querySelector('.n').textContent = label;
+    card.querySelector('.s').textContent = sub;
+    const demo = card.querySelector('.demo');
+    demo.style.setProperty('--f', `"${family}", "Arial Black", sans-serif`);
+    demo.style.setProperty('--w', width);
+    card.querySelector('.desc').textContent = 'Black tee with the PanthaPit logo on the chest.';
+    grid.append(card);
+  }
+</script>
+</body>
+</html>

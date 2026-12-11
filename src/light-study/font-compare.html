@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUD font comparison · Pantha</title>
+<!-- Preview only: not part of the site. Webfonts load from Google Fonts and cdnfonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Chivo+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/ocr-b-10-bt" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/vcr-osd-mono" rel="stylesheet">
+<style>
+  @font-face { font-family: Benzin; src: url('/Benzin-ExtraBold.ttf'); font-weight: 800; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 24px 60px; background: #0c0d12; color: #f4f1eb; font: 14px/1.4 Inter, Arial, sans-serif; }
+  h1 { margin: 0 0 4px; font: 800 22px/1.1 Benzin, "Arial Black", sans-serif; letter-spacing: -.02em; text-transform: uppercase; }
+  .intro { margin: 0 0 24px; color: #a6a5ad; max-width: 62ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  figure { margin: 0; }
+  figcaption { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 8px; }
+  figcaption b { font-size: 15px; }
+  figcaption span { color: #a6a5ad; font-size: 12px; text-align: right; }
+
+  /* A phone-sized slice of the landing, with the HUD set in the font under test. */
+  .phone { position: relative; height: 560px; overflow: hidden; border-radius: 14px; background: radial-gradient(#3a3a3a, #0c0c0c 75%) , #111; background: url('studio.jpg') 50% 42% / 250% auto no-repeat, radial-gradient(circle at 50% 40%, #6a6a6a, #111 70%); font-family: var(--f); font-weight: var(--w, 500); }
+  .phone::after { content: ''; position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(#0000, #0000008c); }
+  .banner { position: absolute; inset: 0 0 auto; height: 40px; display: flex; align-items: center; overflow: hidden; background: #fff; color: #000; font: 800 18px/1 Benzin, sans-serif; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; z-index: 2; }
+  .banner span { position: relative; top: .17em; padding-left: 12px; }
+  .status { position: absolute; top: 56px; right: 16px; font-size: 11px; letter-spacing: .05em; color: #ffffffbf; text-shadow: 0 1px 3px #000c; z-index: 2; }
+  .ch { position: absolute; top: 54px; left: 16px; font-size: 22px; letter-spacing: .06em; color: #7dff8a; text-shadow: 0 0 6px #7dff8a99, 0 1px 2px #000; z-index: 2; font-family: var(--ch, var(--f)); }
+  .hint { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: .5em .9em; border-radius: 99px; background: #0006; color: #fff; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; z-index: 2; }
+  .cue { position: absolute; left: 50%; bottom: 168px; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: #fff; text-shadow: 0 1px 3px #000c; z-index: 2; }
+  .panel { position: absolute; left: 16px; bottom: 58px; display: grid; gap: 7px; width: 170px; font-size: 11px; letter-spacing: .05em; color: #ffffffbf; text-shadow: 0 1px 3px #000c; z-index: 2; }
+  .row { display: grid; grid-template-columns: 30px 1fr 34px; align-items: center; gap: 6px; }
+  .track { height: 2px; background: #ffffff59; position: relative; }
+  .track::after { content: ''; position: absolute; left: 60%; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .row .v { text-align: right; }
+  .reset { justify-self: end; text-decoration: underline; }
+  .bulb { position: absolute; left: 12px; bottom: 14px; width: 24px; height: 24px; z-index: 2; fill: #ffe7a840; stroke: #ffe7a8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ffd76f99); }
+  .tickets { position: absolute; right: 16px; bottom: 18px; font: 800 15px/1 Benzin, sans-serif; color: #fff; text-transform: uppercase; z-index: 2; }
+  .specimen { margin-top: 10px; padding: 14px 16px; border-radius: 10px; background: #16171d; font-family: var(--f); font-weight: var(--w, 500); font-size: 18px; letter-spacing: .03em; line-height: 1.5; }
+  .specimen .big { font-size: 40px; letter-spacing: .02em; line-height: 1.1; margin-bottom: 6px; } .specimen .caps { font-size: 22px; letter-spacing: .14em; text-transform: uppercase; }
+  .note { margin-top: 26px; color: #a6a5ad; max-width: 70ch; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>HUD fonts</h1>
+<p class="intro">The hint, the sample counter, the scroll cue, the lighting panel and the TV channel label, each set in a candidate font. The first card is what the site uses now. The background is a still of the desktop render, cropped to a phone.</p>
+
+<div class="grid" id="grid"></div>
+
+<p class="note">Licences: Azeret Mono and Chivo Mono are on the SIL Open Font License (free, can be self-hosted). The OCR-B shown here is Bitstream's “OCR-B 10 BT”, loaded only to preview the design; on the site we would self-host a free OCR-B instead (for example Matthew Skala's, which is free to use). VCR OSD Mono is a free download whose web-use terms still need checking.</p>
+
+<template id="card">
+  <figure>
+    <figcaption><b class="name"></b><span class="why"></span></figcaption>
+    <div class="phone">
+      <div class="banner"><span>Check the supply → Check the supply →</span></div>
+      <div class="ch">CH 03</div>
+      <div class="status">Samples 48/48</div>
+      <div class="hint">Drag to turn</div>
+      <div class="cue">Keep scrolling<i style="font-style:normal">↑</i></div>
+      <div class="panel">
+        <div class="row"><span>Key</span><span class="track"></span><span class="v">100%</span></div>
+        <div class="row"><span>Fill</span><span class="track"></span><span class="v">85%</span></div>
+        <span class="reset">Reset</span>
+      </div>
+      <svg class="bulb" viewBox="0 0 24 24"><path d="M9 17.5h6M9.5 20.5h5M12 3a6 6 0 0 0-3.6 10.8c.7.55 1.1 1.3 1.1 2.1v1.6h5v-1.6c0-.8.4-1.55 1.1-2.1A6 6 0 0 0 12 3Z"/></svg>
+      <div class="tickets">Get tickets</div>
+    </div>
+    <div class="specimen"><div class="big">Rag 48/48 CH03</div><div class="caps">Drag to turn</div>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 %/·←↑→ &amp;@g</div>
+  </figure>
+</template>
+
+<script>
+const fonts = [
+  { name: 'Now: system mono', why: 'Consolas here, Menlo / SF Mono on Apple', f: 'ui-monospace, Consolas, monospace' },
+  { name: 'OCR-B', why: 'ticket / passport machine type', f: "'OCR-B 10 BT', ui-monospace, monospace", w: 400 },
+  { name: 'Azeret Mono', why: 'squared, less common grotesk mono', f: "'Azeret Mono', monospace", w: 500 },
+  { name: 'Chivo Mono', why: 'light grotesk mono, airy at small sizes', f: "'Chivo Mono', monospace", w: 400 },
+  { name: 'VCR OSD Mono', why: 'VHS on-screen display; meant for CH 03 only', f: "'VCR OSD Mono', monospace", w: 400 },
+  { name: 'Mix: OCR-B + VCR for CH 03', why: 'my suggestion', f: "'OCR-B 10 BT', ui-monospace, monospace", w: 400, ch: "'VCR OSD Mono', monospace" },
+];
+const grid = document.getElementById('grid'), tpl = document.getElementById('card');
+for (const font of fonts) {
+  const card = tpl.content.cloneNode(true);
+  card.querySelector('.name').textContent = font.name;
+  card.querySelector('.why').textContent = font.why;
+  const fig = card.querySelector('figure');
+  fig.style.setProperty('--f', font.f);
+  if (font.w) fig.style.setProperty('--w', font.w);
+  if (font.ch) fig.style.setProperty('--ch', font.ch);
+  grid.append(card);
+}
+</script>
+</body>
+</html>

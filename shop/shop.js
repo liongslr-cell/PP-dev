@@ -82,7 +82,7 @@ const bagListEl = $('bag-list');
 const enquiryEl = $('enquiry');
 // Requests are emailed through Web3Forms (web3forms.com). Paste the access key it sends you
 // here; it is meant to sit in public page code. Empty = the form says it isn't connected yet.
-const ENQUIRY_KEY = '';
+const ENQUIRY_KEY = '281c5b36-da2d-4b9f-878d-6049684dc252';
 
 // ---------------------------------------------------------------------------
 // Sound: short synthesized blips (no files)
