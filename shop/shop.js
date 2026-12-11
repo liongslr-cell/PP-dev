@@ -231,7 +231,7 @@ function arrowButton(char, dir, rowIndex) {
   const b = document.createElement('button');
   b.className = 'arrow';
   b.type = 'button';
-  b.dataset.arrow = dir < 0 ? 'prev' : 'next'; // drawn in CSS, so it centres on the text (Benzin has no ◂ ▸)
+  b.dataset.arrow = dir < 0 ? 'prev' : 'next'; // drawn in CSS, so it centres on the text (Unbounded has no ◂ ▸)
   b.setAttribute('aria-label', dir < 0 ? 'Previous' : 'Next');
   b.addEventListener('click', (e) => { e.stopPropagation(); state.row = rowIndex; change(dir); });
   return b;
@@ -856,13 +856,13 @@ function buildRoom() {
   // neon sign on the back wall
   const neonTex = canvasTexture(512, 128, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
-    // Benzin is wide: shrink the type until the words and their glow fit the canvas
+    // Unbounded is wide: shrink the type until the words and their glow fit the canvas
     let size = 64;
-    ctx.font = `800 ${size}px Benzin, "Arial Black", sans-serif`;
+    ctx.font = `800 ${size}px Unbounded, "Arial Black", sans-serif`;
     const fit = w - 2 * 34; // leave space for the widest glow
     const textW = ctx.measureText('PANTHA PIT').width;
     if (textW > fit) size = Math.floor(size * fit / textW);
-    ctx.font = `800 ${size}px Benzin, "Arial Black", sans-serif`;
+    ctx.font = `800 ${size}px Unbounded, "Arial Black", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = '#8c0712';
@@ -1575,7 +1575,7 @@ async function start() {
   if (afterHours) mountPlayerRail();
   resize();
   renderMenu();
-  await document.fonts.load('800 100px Benzin').catch(() => {});
+  await document.fonts.load('800 100px Unbounded').catch(() => {});
   await document.fonts.load('600 100px Inter').catch(() => {});
   drawPrint(HOODIES[state.hoodie]);
   try {

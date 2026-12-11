@@ -1,9 +1,4 @@
-﻿@font-face {
-  font-family: Benzin;
-  src: url("./Benzin-ExtraBold.ttf") format("truetype");
-  font-weight: 800;
-  font-display: swap;
-}
+﻿@font-face { font-family: Unbounded; src: url("/fonts/unbounded-latin-wght.woff2") format("woff2"); font-weight: 200 900; font-display: swap; } /* SIL Open Font License */
 :root {
   color-scheme: dark;
   background: #0c0d12;
@@ -36,7 +31,7 @@ section {
   padding-top: env(safe-area-inset-top);
   background: #fff;
   color: #000;
-  font: 800 clamp(1.15rem, 3.4vw, 2rem)/1 Benzin, "Arial Black", sans-serif;
+  font: 800 clamp(1.15rem, 3.4vw, 2rem)/1 Unbounded, "Arial Black", sans-serif;
   letter-spacing: -.03em;
   text-transform: uppercase;
   text-decoration: none;
@@ -59,7 +54,7 @@ section {
   animation: supply-scroll 18s linear infinite;
 }
 .supply-run { display: flex; }
-/* Benzin's line box reserves descender room caps never use, so caps sit ~0.17em high */
+/* Unbounded's line box reserves descender room caps never use, so caps sit ~0.17em high */
 .supply-run > span { display: inline-block; position: relative; top: .17em; padding-right: 1.6em; }
 .supply-banner:hover .supply-track { animation-duration: 9s; }
 @keyframes supply-scroll { to { transform: translateX(-50%); } }
@@ -98,7 +93,7 @@ section {
 
 h1 {
   margin: 0;
-  font: 800 min(18vw, 28vh)/1 Benzin, "Arial Black", sans-serif;
+  font: 800 min(18vw, 28vh)/1 Unbounded, "Arial Black", sans-serif;
   letter-spacing: -.045em;
   transform: scaleY(.88);
   text-transform: uppercase;
@@ -169,7 +164,7 @@ h1 {
   border: 0;
   background: transparent;
   color: inherit;
-  font: 800 clamp(1.05rem, 2.2vw, 1.4rem)/1.2 Benzin, "Arial Black", sans-serif;
+  font: 800 clamp(1.05rem, 2.2vw, 1.4rem)/1.2 Unbounded, "Arial Black", sans-serif;
   text-decoration: none;
   white-space: nowrap;
 }

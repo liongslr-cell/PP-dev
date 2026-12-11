@@ -98,7 +98,7 @@ function recordCarton(parent, cardboard, canvasTexture, seeded) {
       ctx.stroke();
     }
     ctx.fillStyle = '#b3a68e';
-    ctx.font = '800 11px Benzin, "Arial Black", sans-serif';
+    ctx.font = '800 11px Unbounded, "Arial Black", sans-serif';
     ctx.fillText('PANTHA PIT', 12, 21);
     ctx.fillStyle = '#ae5844';
     ctx.fillRect(12, 28, 38, 4);
@@ -153,7 +153,7 @@ function makeNeon(parent, canvasTexture) {
   const tube = canvasTexture(1024, 192, (ctx, w, h) => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '800 90px Benzin, sans-serif';
+    ctx.font = '800 90px Unbounded, sans-serif';
     const scale = (w - 110) / ctx.measureText('PANTHA PIT').width;
     ctx.translate(w / 2, h / 2 + 11);
     ctx.scale(scale, scale);

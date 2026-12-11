@@ -1,33 +1,4 @@
-@font-face {
-  font-family: Benzin;
-  src: url("../Benzin-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: Benzin;
-  src: url("../Benzin-Medium.ttf") format("truetype");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: Benzin;
-  src: url("../Benzin-Semibold.ttf") format("truetype");
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: Benzin;
-  src: url("../Benzin-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: Benzin;
-  src: url("../Benzin-ExtraBold.ttf") format("truetype");
-  font-weight: 800;
-  font-display: swap;
-}
+@font-face { font-family: Unbounded; src: url("../fonts/unbounded-latin-wght.woff2") format("woff2"); font-weight: 200 900; font-display: swap; } /* SIL Open Font License */
 :root {
   color-scheme: dark;
   --bg: #120b10;
@@ -37,13 +8,13 @@
   --hot: #ff3d1f;
   --pink: #f5a2dd;
   --box: rgba(17, 12, 12, .76);
-  --menu: 700 1rem/1 Benzin, "Arial Black", sans-serif; /* Bold for menus; titles keep ExtraBold */
-  --display: 800 1rem/1 Benzin, "Arial Black", sans-serif;
+  --menu: 700 1rem/1 Unbounded, "Arial Black", sans-serif; /* Bold for menus; titles keep ExtraBold */
+  --display: 800 1rem/1 Unbounded, "Arial Black", sans-serif;
   /* game-menu lettering: hard black outline plus a dropped shadow */
   --shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 2px 3px 0 #000;
   background: var(--bg);
   color: var(--ink);
-  font-family: Benzin, "Arial Black", sans-serif;
+  font-family: Unbounded, "Arial Black", sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -86,7 +57,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   transition: opacity .4s;
   z-index: 15;
 }
-/* Benzin has no slanted face, so lean the word itself */
+/* Unbounded has no slanted face, so lean the word itself */
 .loading span { display: inline-block; transform: skewX(-12deg); }
 .loading span::after { content: "..."; animation: blink 1s steps(2) infinite; }
 .loaded .loading { opacity: 0; pointer-events: none; }
@@ -126,7 +97,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   transform: skewX(-14deg) scaleY(.92);
   filter: drop-shadow(3px 3px 0 #000) drop-shadow(0 0 1px #000);
 }
-/* Benzin's caps sit ~0.17em above the middle of its line box; nudge them down */
+/* Unbounded's caps sit ~0.17em above the middle of its line box; nudge them down */
 .title a { position: relative; top: .17em; color: inherit; text-decoration: none; }
 .title span {
   background: linear-gradient(180deg, #fff 0 38%, #b9b4ae 52%, #6f6b68 60%, #e8e4dd 78%, #fff 100%);
@@ -209,7 +180,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 .bag-icon path:first-child { stroke: none; }
 /* optical nudges: the bag shape reads low and the caps read high when box-centred */
 .bag-icon { position: relative; top: -.04em; }
-.bag-label { position: relative; top: .035em; }
+.bag-label { position: relative; top: 0; }
 /* model switch, bottom left (mirrors the bag button) */
 .model-box {
   position: fixed;
@@ -266,7 +237,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 .bag-count {
   display: inline-grid; place-items: center; box-sizing: border-box;
   min-width: 1.95em; height: 1.95em; /* a round badge, wider only for 10+ */
-  padding: .33em .22em 0; /* Benzin digits sit high in their line: drop them to the optical centre */
+  padding: 0 .22em;
   border: 2px solid #000;
   border-radius: 1em;
   background: #3a3236;
@@ -325,7 +296,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   top: .3rem;
   right: .4rem;
   color: var(--ink);
-  font: 800 .85rem/1 Benzin, "Arial Black", sans-serif;
+  font: 800 .85rem/1 Unbounded, "Arial Black", sans-serif;
   letter-spacing: .03em;
   text-shadow: var(--shadow);
 }
@@ -335,7 +306,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   right: 0;
   bottom: .3rem;
   color: var(--ink);
-  font: 800 .66rem/1 Benzin, "Arial Black", sans-serif;
+  font: 800 .66rem/1 Unbounded, "Arial Black", sans-serif;
   letter-spacing: .08em;
   text-align: center;
   text-transform: uppercase;
@@ -416,7 +387,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 .item-blurb {
   margin: .35rem 0 .6rem;
   color: #d6cec5;
-  font: 500 .72rem/1.45 Benzin, "Arial Black", sans-serif;
+  font: 500 .72rem/1.45 Unbounded, "Arial Black", sans-serif;
   letter-spacing: .02em;
   text-shadow: 1px 1px 0 #000;
 }
@@ -439,7 +410,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   z-index: 6;
 }
 .bag[hidden] { display: none; }
-.bag-stack { display: grid; gap: .6rem; width: min(34rem, 100vw - 2rem); } /* Benzin runs wide: room for a piece on one line */
+.bag-stack { display: grid; gap: .6rem; width: min(34rem, 100vw - 2rem); } /* Unbounded runs wide: room for a piece on one line */
 .bag-inner { padding: 1.2rem 1rem 1rem; }
 /* Request and Back get their own panel under the bag; Request is the one to press. */
 .bag-actions { display: flex; gap: .5rem; padding: .5rem; }
@@ -488,13 +459,13 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
   text-transform: uppercase;
   text-shadow: var(--shadow);
 }
-.bag-note { margin: .6rem .4rem 0; color: var(--mute); font: 500 .72rem/1.4 Benzin, "Arial Black", sans-serif; letter-spacing: .03em; }
+.bag-note { margin: .6rem .4rem 0; color: var(--mute); font: 500 .72rem/1.4 Unbounded, "Arial Black", sans-serif; letter-spacing: .03em; }
 .bag-note[hidden], .bag-list[hidden] { display: none; }
 
 /* ---------- request form (replaces checkout: nothing is sold online) ---------- */
 .enquiry { display: grid; gap: .5rem; margin-top: .8rem; }
 .enquiry[hidden] { display: none; }
-.enquiry label { display: grid; gap: .25rem; color: var(--ink); font: 600 .7rem/1 Benzin, "Arial Black", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.enquiry label { display: grid; gap: .25rem; color: var(--ink); font: 600 .7rem/1 Unbounded, "Arial Black", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .enquiry label i { color: var(--mute); font-style: normal; font-weight: 500; letter-spacing: .04em; text-transform: none; }
 .enquiry input, .enquiry textarea {
   width: 100%; box-sizing: border-box; padding: .5rem .6rem;

@@ -266,11 +266,11 @@ async function start() {
   wordmarkCanvas.height = 512;
   const lettering = wordmarkCanvas.getContext('2d');
   try {
-    await document.fonts.load('800 420px Benzin');
+    await document.fonts.load('800 420px Unbounded');
   } catch {
     // The canvas font stack also works offline.
   }
-  lettering.font = '800 420px Benzin, "Arial Black", sans-serif';
+  lettering.font = '800 420px Unbounded, "Arial Black", sans-serif';
   lettering.fillStyle = '#e9e5dd';
   lettering.textAlign = 'center';
   const ink = lettering.measureText('PANTHA');
