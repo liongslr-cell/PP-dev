@@ -1399,20 +1399,21 @@ function shirtThumb(h) {
   if (h.long) { ctx.moveTo(17, 228); ctx.lineTo(40, 233); ctx.moveTo(223, 228); ctx.lineTo(200, 233); }
   else { ctx.moveTo(28, 103); ctx.lineTo(48, 120); ctx.moveTo(212, 103); ctx.lineTo(192, 120); }
   ctx.stroke();
-  ctx.restore();
-  // inside of the back neck, then the rib collar
+  // inside of the back neck, then the rib collar; drawn inside the outline so the
+  // rib lies flat in the neckline instead of poking up past the shoulders
   ctx.fillStyle = 'rgba(0,0,0,.6)';
   ctx.beginPath();
   ctx.moveTo(96, 50); ctx.quadraticCurveTo(120, 44, 144, 50); ctx.quadraticCurveTo(120, 74, 96, 50);
   ctx.fill();
-  ctx.lineCap = 'round';
-  for (const [colour, width] of [[dark ? '#1a1a1f' : h.body, 8], ['rgba(0,0,0,.22)', 8], ['rgba(255,255,255,.12)', 2]]) {
+  ctx.lineCap = 'butt';
+  for (const [colour, width, dy] of [[dark ? '#1a1a1f' : h.body, 7, 0], ['rgba(0,0,0,.2)', 7, 0], ['rgba(255,255,255,.1)', 1.5, -2.6], ['rgba(0,0,0,.25)', 1.2, 3.4]]) {
     ctx.strokeStyle = colour;
     ctx.lineWidth = width;
     ctx.beginPath();
-    ctx.moveTo(96, 50); ctx.quadraticCurveTo(120, 80, 144, 50);
+    ctx.moveTo(93, 49 + dy); ctx.quadraticCurveTo(120, 80 + dy, 147, 49 + dy);
     ctx.stroke();
   }
+  ctx.restore();
   // knit: a fine weave plus grain, only on the cloth
   const px = ctx.getImageData(0, 0, TEE_W, TEE_H);
   const d = px.data;
