@@ -49,6 +49,7 @@ const MODELS = [
   {
     id: 'ch28', name: 'Him', file: './assets/character-ch28.glb?v=1',
     isHoodie: (o) => o.name === 'Ch28_Hoody',
+    skin: 'Ch28_Body', // his skin is cooled a touch in patchSkinMaterial
     print: { front: { u: 0.74, v: 0.78 }, back: { u: 0.14, v: 0.785 }, mToUv: 0.55 },
   },
   {
@@ -657,10 +658,10 @@ function setEntrance(neon, lit) {
 function playEntrance(now) {
   const e = (now - entrance.start) / 1000;
   const smooth = (a, b) => THREE.MathUtils.smoothstep(e, a, b);
-  // reduced motion: the same order, faded instead of flickered
-  const neon = reduce.matches ? smooth(0.05, 0.4) : strike(e, 0.1, 0.55);
+  // flickers even with Reduce Motion on, as the owner asked
+  const neon = strike(e, 0.1, 0.55);
   // the neon is on by ~0.65 s; the room holds dark for half a second before it flickers up
-  const lit = reduce.matches ? smooth(0.9, 1.5) : strike(e, 1.15, 0.6) * smooth(1.15, 1.8);
+  const lit = strike(e, 1.15, 0.6) * smooth(1.15, 1.8);
   setEntrance(neon, lit);
   if (e > 1.9) { setEntrance(1, 1); entrance.done = true; }
 }
@@ -959,6 +960,23 @@ const hoodieUniforms = {
 };
 const targetColor = new THREE.Color(HOODIES[0].body);
 
+// His skin texture reads a little yellow/orange: pull its warm tones slightly toward neutral
+// and a hair cooler. Only warm pixels move, so eyes, teeth and dark parts stay as they are.
+function patchSkinMaterial(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 c = diffuseColor.rgb;
+        float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        float warm = smoothstep(0.0, 0.08, c.r - c.b);
+        vec3 cool = mix(vec3(l), c, 0.86) * vec3(1.0, 0.975, 1.05);
+        diffuseColor.rgb = mix(c, cool, warm);
+      }`);
+  };
+  material.customProgramCacheKey = () => 'skin';
+  material.needsUpdate = true;
+}
+
 function patchHoodieMaterial(material) {
   material.roughness = 0.9;
   material.metalness = 0;
@@ -1026,6 +1044,7 @@ async function loadModel(model) {
         o.material = o.material.clone(); // other parts may share the original
         patchHoodieMaterial(o.material);
       } else {
+        if (o.name === model.skin) { o.material = o.material.clone(); patchSkinMaterial(o.material); } // pants and shoes share it
         o.material.roughness = Math.max(o.material.roughness, 0.7);
       }
       if (o.material.transparent) {

@@ -75,9 +75,7 @@ body { -webkit-tap-highlight-color: transparent; user-select: none; }
 .loaded body > .title-bar { --hud-delay: 1.6s; }
 @keyframes hud-slide { from { opacity: 0; translate: calc(-100% - 2rem) 0; } }
 @keyframes hud-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .loaded body > :is(.wardrobe-dock, .panel, .model-box) { animation-name: hud-fade; }
-}
+/* the slide plays even with Reduce Motion on, like the landing's TV switch */
 
 /* ---------- title bar ---------- */
 .title-bar {
