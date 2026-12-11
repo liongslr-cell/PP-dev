@@ -207,6 +207,9 @@ function start() {
 
 // The tunnel is a separate, ordinary WebGL canvas that only renders while it is on screen.
 let tunnel = null, tunnelFrame = 0;
+// The tunnel's shown progress: held at the cut while the channel switch's snow is up, then
+// eased to catch up with the scroll, so a fast flick still sees the switch and then the flight.
+let shown = null, lastTunnelFrame = 0;
 function ensureTunnel() {
   if (tunnel === null) {
     try { tunnel = createTunnel(tunnelCanvas,eventSection); }
@@ -217,7 +220,17 @@ function ensureTunnel() {
 function tunnelLoop(now) {
   tunnelFrame = 0;
   if (root.dataset.stage !== 'tunnel' || document.hidden) return;
-  tunnel.render(tunnelPart(scrollFraction()),now);
+  const target = tunnelPart(scrollFraction());
+  const dt = Math.min(.1, (now - (lastTunnelFrame || now)) / 1000);
+  lastTunnelFrame = now;
+  if (shown === null) shown = target;
+  else if (channelSwitch.holding()) shown = 0;
+  else {
+    shown += (target - shown) * (1 - Math.exp(-dt / .2));
+    if (Math.abs(target - shown) < 1e-4) shown = target;
+  }
+  root.classList.toggle('arrived', shown > .86);
+  tunnel.render(shown,now);
   tunnelCanvas.classList.add('ready');
   tunnelFrame = requestAnimationFrame(tunnelLoop);
 }
@@ -230,10 +243,13 @@ function updateStage() {
   const was = root.dataset.stage;
   if (was !== stage) {
     root.dataset.stage = stage;
-    if (stage === 'tunnel' && was) channelSwitch.play();
-    else if (was === 'tunnel') channelSwitch.stop();
+    // Once started, the switch plays to the end even if the scroll wobbles back over the cut;
+    // only going all the way back to the studio cuts it off.
+    if (stage === 'tunnel' && was) { shown = 0; lastTunnelFrame = 0; channelSwitch.play(); }
+    else if (stage === 'tunnel') shown = null;
+    else if (stage === 'studio') channelSwitch.stop();
   }
-  root.classList.toggle('arrived', tunnelPart(u) > .86);
+  if (stage !== 'tunnel') root.classList.remove('arrived');
   veil.style.opacity = stage === 'tunnel' ? 1 : MathUtils.smoothstep(divePart(u),.35,.9);
   if (u > .12) ensureTunnel();
   if (stage === 'tunnel') {
@@ -254,11 +270,11 @@ function flyToPoster() {
   stopFlight();
   const from = scrollY, to = root.scrollHeight - innerHeight;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { scrollTo(0,to); return; }
-  const duration = Math.max(1500, (to - from) / Math.max(1,to) * 9000);
+  const duration = Math.max(900, (to - from) / Math.max(1,to) * 3000); // ~3 s from the top
   const begin = performance.now();
   const step = now => {
     const t = Math.min(1,(now - begin) / duration);
-    const eased = t < .5 ? 4*t*t*t : 1 - Math.pow(2 - 2*t, 3) / 2;
+    const eased = (1 - Math.cos(Math.PI * t)) / 2; // gentle ease, so it gets going straight away
     scrollTo(0, from + (to - from) * eased);
     flight = t < 1 ? requestAnimationFrame(step) : 0;
   };
@@ -275,6 +291,7 @@ document.addEventListener('keydown',e => { if (e.key === 'Escape' && !lightPanel
 // "Get tickets": once the homepage's event block carries a real ticket link, go straight there;
 // until sales open, fly to the poster where the ticket button sits.
 document.querySelector('#tickets').addEventListener('click',() => {
+  tip.classList.add('seen'); // heading for the posters: no Drag to turn hint
   const link = eventSection.querySelector('a.ticket-button[href]');
   if (link) link.click(); else flyToPoster();
 });

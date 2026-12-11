@@ -98,5 +98,7 @@ export function createChannelSwitch(after, shaken) {
       if (!raf) raf = requestAnimationFrame(frame);
     },
     stop,
+    // true while the snow is up: the tunnel holds its first frame behind it
+    holding: () => raf !== 0 && performance.now() - begin < CLEAR,
   };
 }
