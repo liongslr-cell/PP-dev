@@ -389,7 +389,7 @@ function renderBag() {
 
 function openBag(e) {
   state.bagOpen = true;
-  $('bag-note').textContent = "Nothing is sold online. Send a request with your details and we'll get back to you.";
+  $('bag-note').textContent = "Nothing is for sale. Send a request with your details and we'll get back to you.";
   // opened with a click or tap: nothing highlighted, like a website; with keys or a pad the first row is
   state.bagRow = e?.detail > 0 ? -1 : 0;
   bagEl.hidden = false;
@@ -405,7 +405,7 @@ function closeBag() {
   renderMenu();
 }
 
-// Nothing is sold online: the bag becomes a request that is emailed to the shop.
+// Nothing is for sale: the bag becomes a request that is emailed to the shop.
 const enquiryOpen = () => state.bagOpen && !enquiryEl.hidden;
 
 function openEnquiry() {
@@ -1352,6 +1352,7 @@ const SHIRT = new Path2D('M96 50 Q120 44 144 50 L180 60 Q200 70 218 98 L196 128 
 const LONG = new Path2D('M96 50 Q120 44 144 50 L180 60 Q200 68 206 92 L226 238 L203 243 L183 128 L181 252 Q120 259 59 252 L57 128 L37 243 L14 238 L34 92 Q40 68 60 60 Z');
 const TEE_W = 136;
 const TEE_H = 170;
+const PRINT_SCALE = 4;
 function shirtThumb(h) {
   if (h.thumb) return h.thumb;
   const c = document.createElement('canvas');
@@ -1447,17 +1448,28 @@ function shirtThumb(h) {
     }
   }
   ctx.putImageData(px, 0, 0);
-  // chest print on top of the weave, so it stays crisp
+  // The cloth keeps its chunky knit, but the print and rim are drawn on a canvas at
+  // PRINT_SCALE times the size, so the logo comes out sharp instead of a few blocky pixels.
+  const big = document.createElement('canvas');
+  big.width = TEE_W * PRINT_SCALE;
+  big.height = TEE_H * PRINT_SCALE;
+  const out = big.getContext('2d');
+  out.imageSmoothingEnabled = false;
+  out.drawImage(c, 0, 0, big.width, big.height);
+  out.imageSmoothingEnabled = true;
+  out.imageSmoothingQuality = 'high';
+  out.scale(k * PRINT_SCALE, k * PRINT_SCALE);
+  // chest print on top of the weave
   if (h.img?.naturalWidth) {
-    const w = 240 * h.printW * 1.55;
+    const w = 240 * h.printW * 1.3; // a bit smaller than the chest, like a real print
     const ht = w * h.img.naturalHeight / h.img.naturalWidth;
-    ctx.drawImage(h.img, 120 - w / 2, 112 - ht / 2, w, ht);
+    out.drawImage(h.img, 120 - w / 2, 112 - ht / 2, w, ht);
   }
   // rim light so the black tees separate from the dark card
-  ctx.strokeStyle = 'rgba(255,255,255,.14)';
-  ctx.lineWidth = 1.6;
-  ctx.stroke(SHAPE);
-  const url = c.toDataURL('image/png');
+  out.strokeStyle = 'rgba(255,255,255,.14)';
+  out.lineWidth = 1.6;
+  out.stroke(SHAPE);
+  const url = big.toDataURL('image/png');
   if (h.img?.naturalWidth) h.thumb = url; // keep only the finished drawing
   return url;
 }
